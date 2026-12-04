@@ -63,4 +63,4 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 ## Notlar
 
 - Metinde sayıya dayanmayan anlatımlar `belge.js`'te elle yazılmıştır. Rota sırası değişirse bunların gözden geçirilmesi gerekir: Bölüm 3.1'deki rota anlatımı ve eşit uzunluktaki ikinci optimum, Bölüm 3.3'teki ziyaret sırası karşılaştırması ve Tablo 6 (Held-Karp ölçeklenebilirliği, rastgele matrislerle ölçülür).
-- Sarı vurgulu `[...]` alanlar yazarların dolduracağı yer tutuculardır.
+- Sarı vurgulu `[...]` alanlar yazarların dolduracağı yer tutuculardır. Köşeli parantezsiz sarı vurgulu metin (`<hl>`), yazarların onaylaması gereken taslaktır.
