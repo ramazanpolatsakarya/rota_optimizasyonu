@@ -99,7 +99,7 @@ def flowcharts():
     node(a, x, y["cross"], "Sıradaki ebeveyn çiftinden çaprazlama\nile çocuk rota üret, 2-opt uygula", w=w)
     node(a, x, y["dec1"], "C çocuk\nüretildi mi?", "dec", 3.2, 1.15)
     node(a, x, y["mut"], "$p_m$ olasılıkla rastgele bir rotaya\naraya ekleme mutasyonu (+2-opt)", w=w)
-    node(a, x, y["keep"], "Ebeveyn ve çocuklardan en kısa\nP rotayı koru (elitizm)", w=w)
+    node(a, x, y["keep"], "Popülasyonda olmayan rotaları ekle;\nen kısa P rotayı koru (elitizm)", w=w)
     node(a, x, y["dec2"], "G nesle\nulaşıldı mı?", "dec", 3.2, 1.15)
     node(a, x, y["best"], "En kısa rotayı döndür", w=w)
     node(a, x, y["end"], "Dur", "term", w)

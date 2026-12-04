@@ -81,6 +81,15 @@ class PopulationGA():
                 k = k + j + 2  # The next cumulative limit
         return parent_list
 
+    def contains(self, route):
+        """Aynı ziyaret sırasına sahip bir rota popülasyonda var mı?
+
+        RouteGA nesneleri kimlikle karşılaştırıldığından `route in self.route_list` hiçbir
+        zaman doğru dönmez ve aynı rota popülasyona tekrar tekrar girer; karşılaştırma
+        ziyaret sırasıyla yapılır.
+        """
+        return any(r.sequence == route.sequence for r in self.route_list)
+
     def iterate_generation(self):
         parent_list = self.parent_selection()
 
@@ -90,12 +99,11 @@ class PopulationGA():
 
             new_route = RouteGA.crossover(route1, route2, self.distance_matrix, self.start, self.stop)
 
-            if new_route in self.route_list:
-                pass
-            else:
+            # Popülasyonda zaten bulunan rota eklenmez (çeşitlilik korunur).
+            if not self.contains(new_route):
                 self.route_list.append(new_route)
 
-        # Mutation 
+        # Mutation
         random_value = random.random()
         if random_value < self.mutation_percent:
             selected_route = self.route_list[random.randint(0, self.pop_size - 1)]
@@ -104,7 +112,8 @@ class PopulationGA():
                 distance_matrix=self.distance_matrix, sequence=new_sequence, start = self.start, stop = self.stop,
                 symmetric=self.symmetric
             )
-            self.route_list.append(new_route)
+            if not self.contains(new_route):
+                self.route_list.append(new_route)
 
         # After adding new routes, sort all and remove surplus.
         self.sort()
