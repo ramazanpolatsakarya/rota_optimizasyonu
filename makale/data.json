@@ -1,0 +1,428 @@
+{
+ "summary": [
+  {
+   "Yöntem": "Genetik Algoritma",
+   "Koşu": 30,
+   "En iyi (km)": 680.39,
+   "Ortalama (km)": 701.64,
+   "Std. sapma (km)": 24.33,
+   "En kötü (km)": 756.38,
+   "Medyan (km)": 688.61,
+   "Optimuma ulaşma": "8/30",
+   "Ort. sapma (%)": 3.12,
+   "En kötü sapma (%)": 11.17,
+   "Ort. son iyileşme adımı": 77,
+   "Ort. çalışma süresi (sn)": 0.318
+  },
+  {
+   "Yöntem": "Benzetilmiş Tavlama",
+   "Koşu": 30,
+   "En iyi (km)": 680.39,
+   "Ortalama (km)": 680.39,
+   "Std. sapma (km)": 0.0,
+   "En kötü (km)": 680.39,
+   "Medyan (km)": 680.39,
+   "Optimuma ulaşma": "30/30",
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
+   "Ort. son iyileşme adımı": 941,
+   "Ort. çalışma süresi (sn)": 1.172
+  },
+  {
+   "Yöntem": "Held-Karp (kesin)",
+   "Koşu": 1,
+   "En iyi (km)": 680.39,
+   "Ortalama (km)": 680.39,
+   "Std. sapma (km)": 0.0,
+   "En kötü (km)": 680.39,
+   "Medyan (km)": 680.39,
+   "Optimuma ulaşma": "1/1",
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
+   "Ort. son iyileşme adımı": "-",
+   "Ort. çalışma süresi (sn)": 0.178
+  }
+ ],
+ "hk_legs": [
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 0,
+   "Kod": "K1",
+   "Yer": "Mut Alahan Manastırı",
+   "Ara mesafe (km)": 0.0,
+   "Kümülatif (km)": 0.0,
+   "Ara süre (dk)": 0.0,
+   "Kümülatif süre (dk)": 0.0
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 1,
+   "Kod": "K11",
+   "Yer": "Kelenderis Antik Kenti, Aydıncık",
+   "Ara mesafe (km)": 140.98,
+   "Kümülatif (km)": 140.98,
+   "Ara süre (dk)": 136.1,
+   "Kümülatif süre (dk)": 136.1
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 2,
+   "Kod": "K13",
+   "Yer": "Anamuryum(Anemurion) Antik Kenti",
+   "Ara mesafe (km)": 56.52,
+   "Kümülatif (km)": 197.49,
+   "Ara süre (dk)": 52.7,
+   "Kümülatif süre (dk)": 188.8
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 3,
+   "Kod": "K3",
+   "Yer": "Anamur Mamure Kalesi",
+   "Ara mesafe (km)": 12.98,
+   "Kümülatif (km)": 210.47,
+   "Ara süre (dk)": 16.8,
+   "Kümülatif süre (dk)": 205.6
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 4,
+   "Kod": "K4",
+   "Yer": "Silifke Azize Aya Tekla (Meryemlik)",
+   "Ara mesafe (km)": 114.72,
+   "Kümülatif (km)": 325.19,
+   "Ara süre (dk)": 88.0,
+   "Kümülatif süre (dk)": 293.5
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 5,
+   "Kod": "K17",
+   "Yer": "Göksu Deltası",
+   "Ara mesafe (km)": 16.75,
+   "Kümülatif (km)": 341.94,
+   "Ara süre (dk)": 53.7,
+   "Kümülatif süre (dk)": 347.3
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 6,
+   "Kod": "K14",
+   "Yer": "Narlıkuyu",
+   "Ara mesafe (km)": 25.2,
+   "Kümülatif (km)": 367.14,
+   "Ara süre (dk)": 63.2,
+   "Kümülatif süre (dk)": 410.5
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 7,
+   "Kod": "K7",
+   "Yer": "Cennet Cehennem Mağarası",
+   "Ara mesafe (km)": 2.66,
+   "Kümülatif (km)": 369.8,
+   "Ara süre (dk)": 3.5,
+   "Kümülatif süre (dk)": 414.1
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 8,
+   "Kod": "K12",
+   "Yer": "Silifke-Uzuncaburç",
+   "Ara mesafe (km)": 26.89,
+   "Kümülatif (km)": 396.69,
+   "Ara süre (dk)": 40.6,
+   "Kümülatif süre (dk)": 454.6
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 9,
+   "Kod": "K9",
+   "Yer": "Adamkayalar",
+   "Ara mesafe (km)": 27.95,
+   "Kümülatif (km)": 424.64,
+   "Ara süre (dk)": 51.4,
+   "Kümülatif süre (dk)": 506.0
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 10,
+   "Kod": "K8",
+   "Yer": "Erdemli Korykos-Kızkalesi Örenyeri",
+   "Ara mesafe (km)": 7.33,
+   "Kümülatif (km)": 431.97,
+   "Ara süre (dk)": 19.0,
+   "Kümülatif süre (dk)": 525.0
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 11,
+   "Kod": "K10",
+   "Yer": "Ayaş Elaiussa Sebaste",
+   "Ara mesafe (km)": 3.59,
+   "Kümülatif (km)": 435.56,
+   "Ara süre (dk)": 2.8,
+   "Kümülatif süre (dk)": 527.8
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 12,
+   "Kod": "K6",
+   "Yer": "Erdemli Kanlıdivane (Canytellis) Antik Kenti",
+   "Ara mesafe (km)": 7.83,
+   "Kümülatif (km)": 443.39,
+   "Ara süre (dk)": 7.3,
+   "Kümülatif süre (dk)": 535.1
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 13,
+   "Kod": "K15",
+   "Yer": "Viranşehir Soloi Pompeipolis",
+   "Ara mesafe (km)": 45.2,
+   "Kümülatif (km)": 488.59,
+   "Ara süre (dk)": 35.9,
+   "Kümülatif süre (dk)": 571.0
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 14,
+   "Kod": "K5",
+   "Yer": "Tarsus Ashab-ı Kehf Mağarası",
+   "Ara mesafe (km)": 43.09,
+   "Kümülatif (km)": 531.68,
+   "Ara süre (dk)": 36.5,
+   "Kümülatif süre (dk)": 607.5
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 15,
+   "Kod": "K16",
+   "Yer": "Gülek Karboğazı Turizm Koruma ve Gelişme Bölgeleri",
+   "Ara mesafe (km)": 76.98,
+   "Kümülatif (km)": 608.66,
+   "Ara süre (dk)": 54.2,
+   "Kümülatif süre (dk)": 661.7
+  },
+  {
+   "Yöntem": "Held-Karp (optimum)",
+   "Sıra": 16,
+   "Kod": "K2",
+   "Yer": "Tarsus Saint Paul Anıt Müzesi ve Kuyusu",
+   "Ara mesafe (km)": 71.73,
+   "Kümülatif (km)": 680.39,
+   "Ara süre (dk)": 47.6,
+   "Kümülatif süre (dk)": 709.3
+  }
+ ],
+ "ga_median": 688.61,
+ "ga_worst_gap": 11.17,
+ "locations": [
+  {
+   "Name": "K1",
+   "Longitude": 33.3536435363856,
+   "Latitude": 36.7913639812257
+  },
+  {
+   "Name": "K2",
+   "Longitude": 34.8934726858437,
+   "Latitude": 36.9190868449222
+  },
+  {
+   "Name": "K3",
+   "Longitude": 32.8954618557528,
+   "Latitude": 36.0815271196069
+  },
+  {
+   "Name": "K4",
+   "Longitude": 33.931067723494,
+   "Latitude": 36.363273946274
+  },
+  {
+   "Name": "K5",
+   "Longitude": 34.7970127546314,
+   "Latitude": 36.9577078536159
+  },
+  {
+   "Name": "K6",
+   "Longitude": 34.1808081851973,
+   "Latitude": 36.5244528102988
+  },
+  {
+   "Name": "K7",
+   "Longitude": 34.1058681916973,
+   "Latitude": 36.4520624332193
+  },
+  {
+   "Name": "K8",
+   "Longitude": 34.1516013331393,
+   "Latitude": 36.4635665789945
+  },
+  {
+   "Name": "K9",
+   "Longitude": 34.1208093354604,
+   "Latitude": 36.4834075662357
+  },
+  {
+   "Name": "K10",
+   "Longitude": 34.1737628644173,
+   "Latitude": 36.4835521417224
+  },
+  {
+   "Name": "K11",
+   "Longitude": 33.321927725374,
+   "Latitude": 36.1443217396975
+  },
+  {
+   "Name": "K12",
+   "Longitude": 33.926809,
+   "Latitude": 36.581368
+  },
+  {
+   "Name": "K13",
+   "Longitude": 32.8028855509283,
+   "Latitude": 36.0239873663972
+  },
+  {
+   "Name": "K14",
+   "Longitude": 34.1134240588623,
+   "Latitude": 36.4437594315673
+  },
+  {
+   "Name": "K15",
+   "Longitude": 34.5389074901062,
+   "Latitude": 36.7432077377328
+  },
+  {
+   "Name": "K16",
+   "Longitude": 34.7428049913993,
+   "Latitude": 37.2934011827593
+  },
+  {
+   "Name": "K17",
+   "Longitude": 33.9813408928465,
+   "Latitude": 36.2904461139887
+  }
+ ],
+ "mw_u": 780.0,
+ "mw_p": 1.65444253139545e-08,
+ "ga_mode_val": 688.61,
+ "ga_mode_cnt": 6,
+ "ga_closest": 680.58,
+ "ga_closest_gap": 0.03,
+ "models": [
+  {
+   "Amaç": "Kuş uçuşu mesafe",
+   "air": 430.99,
+   "road": 707.16,
+   "time": 716.2,
+   "order": [
+    "K1",
+    "K3",
+    "K13",
+    "K11",
+    "K17",
+    "K4",
+    "K12",
+    "K9",
+    "K7",
+    "K14",
+    "K8",
+    "K10",
+    "K6",
+    "K15",
+    "K16",
+    "K5",
+    "K2"
+   ]
+  },
+  {
+   "Amaç": "Karayolu mesafe",
+   "air": 467.92,
+   "road": 680.39,
+   "time": 709.3,
+   "order": [
+    "K1",
+    "K11",
+    "K13",
+    "K3",
+    "K4",
+    "K17",
+    "K14",
+    "K7",
+    "K12",
+    "K9",
+    "K8",
+    "K10",
+    "K6",
+    "K15",
+    "K5",
+    "K16",
+    "K2"
+   ]
+  },
+  {
+   "Amaç": "Karayolu süre",
+   "air": 441.36,
+   "road": 680.58,
+   "time": 699.5,
+   "order": [
+    "K1",
+    "K13",
+    "K3",
+    "K11",
+    "K4",
+    "K17",
+    "K12",
+    "K9",
+    "K7",
+    "K14",
+    "K8",
+    "K10",
+    "K6",
+    "K15",
+    "K5",
+    "K16",
+    "K2"
+   ]
+  }
+ ],
+ "air_route_extra_km": 26.77,
+ "air_route_extra_pct": 3.9,
+ "air_route_extra_min": 6.9,
+ "time_saving_min": 9.8,
+ "time_extra_km": 0.19,
+ "ratio": {
+  "mean": 1.44,
+  "median": 1.29,
+  "min": 1.05,
+  "max": 4.0
+ },
+ "asym": {
+  "mean": 5.38,
+  "max": 35.88,
+  "max_pair": [
+   "K1",
+   "K2"
+  ],
+  "mean_wo_k1": 2.86,
+  "k1_out_minus_in": 24.25
+ },
+ "snap_max_m": 163,
+ "longest_leg": {
+  "from": "K1",
+  "to": "K11",
+  "km": 140.98,
+  "min": 136.1
+ },
+ "air_exp": {
+  "opt": 430.99,
+  "hk_sec": 0.181,
+  "ga_hits": "10/30",
+  "ga_mean": 445.8
+ },
+ "ga_opt_routes": [
+  "K1 → K11 → K13 → K3 → K4 → K17 → K14 → K7 → K12 → K9 → K8 → K10 → K6 → K15 → K5 → K16 → K2",
+  "K1 → K13 → K3 → K11 → K4 → K17 → K14 → K7 → K12 → K9 → K8 → K10 → K6 → K15 → K5 → K16 → K2"
+ ]
+}

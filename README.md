@@ -174,8 +174,8 @@ json kısmına aşağıdakini ekleyebilirsin.
       "geometry": {
         "type": "Point",
         "coordinates": [
-          33.92588652910666,
-          36.589660772812266
+          33.926809,
+          36.581368
         ]
       }
     },
