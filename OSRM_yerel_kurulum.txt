@@ -1,0 +1,84 @@
+YEREL OSRM SUNUCUSU KURULUMU (Windows, PowerShell)
+==================================================
+
+Amaç: karayolu_matrisi.py için herkese açık demo sunucusu (router.project-osrm.org)
+yerine kendi bilgisayarında çalışan, anahtarsız ve kotasız bir OSRM sunucusu kullanmak.
+Gerekenler: Docker Desktop, yaklaşık 10 GB boş disk, 16 GB üzeri RAM.
+
+
+1. DOCKER DESKTOP'I BAŞLAT
+--------------------------
+Başlat menüsünden Docker Desktop'ı aç, altta "Engine running" görünene kadar bekle.
+Kontrol (hata vermeden bilgi döküyorsa hazırdır):
+
+    docker info
+
+
+2. ÇALIŞMA KLASÖRÜNÜ OLUŞTUR
+----------------------------
+Yolda boşluk olmasın ve Google Drive dışında olsun: önişleme birkaç GB dosya üretir,
+Drive içinde olursa hepsini senkronize etmeye çalışır.
+
+    New-Item -ItemType Directory -Force D:\osrm
+    cd D:\osrm
+
+
+3. TÜRKİYE OSM VERİSİNİ İNDİR (yaklaşık yarım GB)
+-------------------------------------------------
+    curl.exe -L -o turkey-latest.osm.pbf https://download.geofabrik.de/europe/turkey-latest.osm.pbf
+
+Geofabrik sayfasındaki veri tarihini not al (makalede: "OSM verisi, Geofabrik, gg.aa.yyyy").
+
+
+4. VERİYİ ÖNİŞLE (bir kerelik, makineye göre 10-30 dk)
+------------------------------------------------------
+İmaj sürümünü sabit tut; sonuçlar ileride aynen yeniden üretilebilsin. Burada v5.27.1
+yazıldı; GitHub'daki OSRM releases sayfasından daha yenisi seçilebilir, ama seçilen
+sürümle sonuna kadar devam edilmeli.
+
+    docker run -t -v "D:\osrm:/data" ghcr.io/project-osrm/osrm-backend:v5.27.1 osrm-extract -p /opt/car.lua /data/turkey-latest.osm.pbf
+    docker run -t -v "D:\osrm:/data" ghcr.io/project-osrm/osrm-backend:v5.27.1 osrm-partition /data/turkey-latest.osrm
+    docker run -t -v "D:\osrm:/data" ghcr.io/project-osrm/osrm-backend:v5.27.1 osrm-customize /data/turkey-latest.osrm
+
+car.lua otomobil profilidir. Süreler OSM'deki hız sınırları ve yol türlerinden
+hesaplanır; gerçek trafik verisi kullanılmaz.
+
+
+5. SUNUCUYU BAŞLAT
+------------------
+    docker run --rm -t -i -p 5000:5000 -v "D:\osrm:/data" ghcr.io/project-osrm/osrm-backend:v5.27.1 osrm-routed --algorithm mld --max-table-size 1000 /data/turkey-latest.osrm
+
+--max-table-size: matris başına izin verilen nokta sayısı (varsayılan 100).
+Pencere açık kaldığı sürece sunucu çalışır; Ctrl+C ile durur.
+
+
+6. TEST ET (yeni bir PowerShell penceresinde)
+---------------------------------------------
+Mersin merkez -> Tarsus:
+
+    curl.exe "http://localhost:5000/route/v1/driving/34.6415,36.8121;34.8952,36.9177?overview=false"
+
+Cevapta "code":"Ok" ile distance (metre) ve duration (saniye) görünmeli.
+
+
+7. MATRİSİ ÜRET
+---------------
+rota_optimizasyonu klasöründe:
+
+    python src/karayolu_matrisi.py --sunucu http://localhost:5000
+
+Çıktı: Kitap1_karayolu.xlsx ("Bilgi" sayfasında sunucu localhost:5000 olarak görünür).
+
+
+SONRAKİ KULLANIMLAR
+-------------------
+3. ve 4. adımlar bir kerelik. Sonra yalnızca Docker Desktop'ı aç ve 5. adımı çalıştır.
+
+
+MAKALE İÇİN KAYIT
+-----------------
+Yöntem bölümünde verilecek bilgiler:
+  - OSRM sürümü: v5.27.1 (ya da seçilen sürüm)
+  - OSM veri tarihi: Geofabrik'teki tarih
+  - Profil: car.lua
+turkey-latest.osm.pbf dosyasını silme: aynı veriyle matris birebir yeniden üretilebilir.
