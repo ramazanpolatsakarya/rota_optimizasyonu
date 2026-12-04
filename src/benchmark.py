@@ -122,21 +122,35 @@ def route_text(sequence, start, stop, names):
     return " → ".join(names[i] for i in full_path(sequence, start, stop))
 
 
+def route_duration(sequence, start, stop, data):
+    """Rotanın sürüş süresi (dk); veri dosyasında süre matrisi yoksa None."""
+    if data.duration_matrix is None:
+        return None
+    path = full_path(sequence, start, stop)
+    return float(sum(data.duration_matrix[path[i]][path[i + 1]] for i in range(len(path) - 1)))
+
+
 def leg_rows(method, sequence, start, stop, data, names, places):
     rows = []
     path = full_path(sequence, start, stop)
-    cumulative = 0.0
+    cumulative = cumulative_min = 0.0
     for order, node in enumerate(path):
         leg = 0.0 if order == 0 else float(data.distance_matrix[path[order - 1]][node])
         cumulative += leg
-        rows.append({
+        row = {
             "Yöntem": method,
             "Sıra": order,
             "Kod": names[node],
             "Yer": places[node],
             "Ara mesafe (km)": round(leg, 2),
             "Kümülatif (km)": round(cumulative, 2),
-        })
+        }
+        if data.duration_matrix is not None:
+            leg_min = 0.0 if order == 0 else float(data.duration_matrix[path[order - 1]][node])
+            cumulative_min += leg_min
+            row["Ara süre (dk)"] = round(leg_min, 1)
+            row["Kümülatif süre (dk)"] = round(cumulative_min, 1)
+        rows.append(row)
     return rows
 
 
@@ -156,7 +170,7 @@ def summarize(method, runs, reference):
         "Ort. sapma (%)": round(statistics.mean(gaps), 2),
         "En kötü sapma (%)": round(max(gaps), 2),
         "Ort. son iyileşme adımı": round(statistics.mean(r["found_at"] for r in runs), 1),
-        "Ort. süre (sn)": round(statistics.mean(r["time"] for r in runs), 3),
+        "Ort. çalışma süresi (sn)": round(statistics.mean(r["time"] for r in runs), 3),
     }
 
 
@@ -232,7 +246,7 @@ def main():
             "Ort. sapma (%)": 0.0,
             "En kötü sapma (%)": 0.0,
             "Ort. son iyileşme adımı": "-",
-            "Ort. süre (sn)": round(hk.elapsed_seconds, 3),
+            "Ort. çalışma süresi (sn)": round(hk.elapsed_seconds, 3),
         })
     summary_df = pd.DataFrame(summary)
 
@@ -247,7 +261,9 @@ def main():
                 "Mesafe (km)": round(r["dist"], 2),
                 "Sapma (%)": round((r["dist"] - reference) / reference * 100, 2),
                 "Optimum": "Evet" if abs(r["dist"] - reference) < OPT_TOLERANCE_KM else "Hayır",
-                "Süre (sn)": round(r["time"], 3),
+                "Çalışma süresi (sn)": round(r["time"], 3),
+                "Sürüş süresi (dk)": (round(route_duration(r["seq"], start, stop, data), 1)
+                                      if data.duration_matrix is not None else None),
                 "Son iyileşme adımı": r["found_at"],
                 "Adım türü": step_name,
                 "Rota": route_text(r["seq"], start, stop, names),
@@ -267,7 +283,7 @@ def main():
         ("Nokta sayısı", n),
         ("Başlangıç", f"{names[start]} - {places[start]}"),
         ("Bitiş", f"{names[stop]} - {places[stop]}"),
-        ("Mesafe", "Haversine (kuş uçuşu), km"),
+        ("Mesafe", data.distance_source),
         ("Koşu sayısı", args.kosu),
         ("Tohumlar", f"{args.tohum} … {args.tohum + args.kosu - 1}"),
         ("Sapma referansı", reference_label),
@@ -287,6 +303,9 @@ def main():
         ("Python", platform.python_version()),
         ("İşlemci", platform.processor() or platform.machine()),
     ]
+    if hk is not None and data.duration_matrix is not None:
+        params.insert(10, ("Optimum rotanın sürüş süresi (dk)",
+                           round(route_duration(hk.best_route.sequence, start, stop, data), 1)))
     params_df = pd.DataFrame(params, columns=["Parametre", "Değer"])
 
     output = args.cikti or os.path.join(

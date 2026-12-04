@@ -10,6 +10,8 @@
 # foliumMap.add_child(tile_layer)
 
 
+import numpy as np
+
 from ga.route import RouteGA
 
 import random
@@ -42,6 +44,7 @@ class PopulationGA():
         self.number_of_children = number_of_children
         self.distance_matrix = distance_matrix
         self.mutation_percent = mutation_percent
+        self.symmetric = bool(np.allclose(distance_matrix, np.transpose(distance_matrix)))
         self.start= start
         self.stop = stop
         # Sınıf düzeyindeki liste tüm çalıştırmalarca paylaşılıyordu; her çalıştırma boş listeyle başlar.
@@ -52,7 +55,8 @@ class PopulationGA():
         # Generate random population in given number
         for _ in list(range(pop_size)):
             self.route_list.append(
-                RouteGA(distance_matrix=distance_matrix, route_size=route_size, start=start,stop=stop)
+                RouteGA(distance_matrix=distance_matrix, route_size=route_size, start=start,stop=stop,
+                        symmetric=self.symmetric)
             )
 
         self.sort()
@@ -97,7 +101,8 @@ class PopulationGA():
             selected_route = self.route_list[random.randint(0, self.pop_size - 1)]
             new_sequence = RouteGA.mutation(selected_route.sequence)
             new_route = RouteGA(
-                distance_matrix=self.distance_matrix, sequence=new_sequence, start = self.start, stop = self.stop
+                distance_matrix=self.distance_matrix, sequence=new_sequence, start = self.start, stop = self.stop,
+                symmetric=self.symmetric
             )
             self.route_list.append(new_route)
 

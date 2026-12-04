@@ -1,0 +1,11 @@
+{
+  "name": "rota-optimizasyonu-makale",
+  "private": true,
+  "description": "Makale belgesini (docx) üretir: node belge.js",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "docx": "9.16.2",
+    "jszip": "3.10.2"
+  }
+}

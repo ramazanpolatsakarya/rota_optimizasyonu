@@ -77,6 +77,11 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         hk_layout.addStretch(1)
         self.tabWidget_3.addTab(hk_tab, "Held-Karp (Kesin)")
 
+        # Sonuçlar: rotanın OSRM'den alınan karayolu uzunluğu ve sürüş süresi
+        self.lbl_road_value = QLabel("", parent=self.layoutWidget)
+        self.formLayout_2.insertRow(2, "Karayolu", self.lbl_road_value)
+        self.layoutWidget.resize(self.layoutWidget.width(), 130)
+
         # BT soğuma T_min'e inene kadar sürer; bu iki alan yalnızca GA'yı etkiler.
         self.label_4.setText("Maksimum Döngü (GA)")
         self.label_5.setText("Populasyon Sayısı (GA)")
@@ -172,6 +177,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
             self.last_best_distance = -1
             self.lbl_distance_value.setText("")
+            self.lbl_road_value.setText("")
             self.lbl_generation_value.setText("")
 
 
@@ -229,6 +235,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
             self.lbl_generation_value.setText("")
             self.lbl_distance_value.setText("")
+            self.lbl_road_value.setText("")
             self.btn_export.setEnabled(True)
             return True
 
@@ -387,9 +394,13 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         # time.sleep(1)
         print(population.best_route)
         self.lbl_generation_value.setText(str(population.current_generation))
-        self.lbl_distance_value.setText(str("%.2f" % population.best_distance))    
+        kind = "karayolu" if self.tsp.data.distance_source.startswith("Karayolu") else "kuş uçuşu"
+        self.lbl_distance_value.setText(f"{population.best_distance:.2f} km ({kind})")
         self.lbl_route_value.setText(str(population.best_route.sequence))
-        self.draw_route(population.best_route.sequence)    
+        self.draw_route(population.best_route.sequence)
+        road = self.tsp.road_route
+        self.lbl_road_value.setText(
+            f"{road['distance_km']:.2f} km, {road['duration_min']:.0f} dk" if road else "alınamadı (bağlantı yok)")
         self.closeThreat(self.worker_thread)
    
 

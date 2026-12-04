@@ -6,10 +6,12 @@ class RouteGA():
     total_distance = -1
     distance_matrix = None
 
-    def __init__(self, distance_matrix, route_size=None, start = 0,stop = 1, sequence=None):
+    def __init__(self, distance_matrix, route_size=None, start = 0,stop = 1, sequence=None, symmetric=True):
         self.distance_matrix = distance_matrix
         self.start = start
         self.stop = stop
+        # Asimetrik matriste (ör. karayolu) parça ters çevrilince iç kenarların yönü de değişir.
+        self.symmetric = symmetric
 
         if route_size:
             self.create_random_sequence(route_size)
@@ -37,6 +39,10 @@ class RouteGA():
 
 
     def apply_2opt(self):
+        if not self.symmetric:
+            self.apply_2opt_asymmetric()
+            return
+
         distance_matrix = self.distance_matrix
         n = len(self.sequence)
         new_sequence = self.sequence.copy()
@@ -57,6 +63,35 @@ class RouteGA():
                     new_sequence[i + 1 : j] = self.sequence[j - 1 : i : -1].copy()
                     self.sequence = new_sequence.copy()
                     self.total_distance = self.get_distance()
+
+    def apply_2opt_asymmetric(self):
+        """apply_2opt ile aynı hamleler; fark ters çevrilen parçanın iç kenarlarını da sayar.
+
+        sequence[i+1..j-1] ters çevrilir. İleri ve geri yön kenar toplamları önek
+        dizilerinde tutulduğu için her aday O(1) değerlendirilir.
+        """
+        d = self.distance_matrix
+        seq = self.sequence
+        n = len(seq)
+
+        def prefixes(s):
+            fwd, bwd = [0.0], [0.0]
+            for t in range(len(s) - 1):
+                fwd.append(fwd[-1] + d[s[t] - 1][s[t + 1] - 1])
+                bwd.append(bwd[-1] + d[s[t + 1] - 1][s[t] - 1])
+            return fwd, bwd
+
+        fwd, bwd = prefixes(seq)
+        for i in range(0, n - 2):
+            for j in range(i + 3, n):
+                a, b, c, e = seq[i] - 1, seq[i + 1] - 1, seq[j - 1] - 1, seq[j] - 1
+                old = d[a][b] + (fwd[j - 1] - fwd[i + 1]) + d[c][e]
+                new = d[a][c] + (bwd[j - 1] - bwd[i + 1]) + d[b][e]
+                if new < old:
+                    seq[i + 1 : j] = seq[j - 1 : i : -1]
+                    fwd, bwd = prefixes(seq)
+        self.sequence = seq
+        self.total_distance = self.get_distance()
 
     def crossover(route1, route2, distance_matrix,start,stop):
         sequence1 = route1.sequence
@@ -118,7 +153,8 @@ class RouteGA():
             new_sequence[cursor_forward] = remaining_numbers[i]
             cursor_forward += 1
 
-        return RouteGA(distance_matrix=distance_matrix, sequence=new_sequence, start=start, stop=stop)
+        return RouteGA(distance_matrix=distance_matrix, sequence=new_sequence, start=start, stop=stop,
+                       symmetric=route1.symmetric)
 
     def mutation(sequence):
         size = len(sequence)

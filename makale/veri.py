@@ -1,0 +1,135 @@
+"""Makale metnindeki tüm sayıları tek dosyada (data.json) toplar; belge.js metni bu dosyadan üretir.
+
+Kullanım (proje kökünden):
+    python makale/veri.py
+
+Girdiler: Kitap1.xlsx (kuş uçuşu), Kitap1_karayolu.xlsx (OSRM matrisleri),
+istatistik_karayolu.xlsx ve istatistik_kusucusu.xlsx (src/benchmark.py çıktıları).
+"""
+import argparse
+import contextlib
+import io
+import json
+import os
+import sys
+from collections import Counter
+
+import numpy as np
+import pandas as pd
+from scipy.stats import mannwhitneyu
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJECT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(PROJECT, "src"))
+from base.data import Data  # noqa: E402
+from hk.held_karp import HeldKarpSolver  # noqa: E402
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description="Makale sayılarını data.json dosyasına yazar.")
+    p.add_argument("--karayolu", default=os.path.join(PROJECT, "Kitap1_karayolu.xlsx"))
+    p.add_argument("--kusucusu", default=os.path.join(PROJECT, "Kitap1.xlsx"))
+    p.add_argument("--istatistik", default=os.path.join(PROJECT, "istatistik_karayolu.xlsx"))
+    p.add_argument("--istatistik-kusucusu", default=os.path.join(PROJECT, "istatistik_kusucusu.xlsx"))
+    p.add_argument("--cikti", default=os.path.join(HERE, "data.json"))
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+    with contextlib.redirect_stdout(io.StringIO()):
+        road = Data(args.karayolu)
+        air = Data(args.kusucusu)
+    D, T, A = road.distance_matrix, road.duration_matrix, air.distance_matrix
+    names = list(road.location_names)
+    n = len(names)
+
+    def cost(M, seq):
+        p = [0] + [s - 1 for s in seq] + [1]
+        return float(sum(M[p[i]][p[i + 1]] for i in range(len(p) - 1)))
+
+    def order(seq):
+        return [names[0]] + [names[s - 1] for s in seq] + [names[1]]
+
+    def solve(M):
+        return HeldKarpSolver(M, 0, 1).solve()[0].sequence
+
+    xl = pd.read_excel(args.istatistik, sheet_name=None)
+    summ, runs, legs_all = xl["Özet"], xl["Koşular"], xl["Güzergâh"]
+    summary = summ.to_dict("records")
+    for r in summary:
+        if r["Ort. son iyileşme adımı"] != "-":
+            r["Ort. son iyileşme adımı"] = int(round(float(r["Ort. son iyileşme adımı"])))
+    hk_legs = legs_all[legs_all["Yöntem"] == "Held-Karp (optimum)"].to_dict("records")
+    opt = float(summ.loc[summ["Yöntem"] == "Held-Karp (kesin)", "En iyi (km)"].iloc[0])
+    ga_row = summ[summ["Yöntem"] == "Genetik Algoritma"].iloc[0]
+
+    ga = runs[runs["Yöntem"] == "Genetik Algoritma"]["Mesafe (km)"].to_numpy()
+    sa = runs[runs["Yöntem"] == "Benzetilmiş Tavlama"]["Mesafe (km)"].to_numpy()
+    mw = mannwhitneyu(ga, sa, alternative="two-sided")
+    non_opt = [round(float(x), 2) for x in ga if x - opt > 0.05]
+    mode_val, mode_cnt = Counter(non_opt).most_common(1)[0]
+    closest = min(non_opt)
+
+    models = []
+    for lab, s in [("Kuş uçuşu mesafe", solve(A)), ("Karayolu mesafe", solve(D)), ("Karayolu süre", solve(T))]:
+        models.append({"Amaç": lab, "air": round(cost(A, s), 2), "road": round(cost(D, s), 2),
+                       "time": round(cost(T, s), 1), "order": order(s)})
+    m_air, m_road, m_time = models
+
+    iu = np.triu_indices(n, 1)
+    ratio = ((D + D.T) / 2)[iu] / A[iu]
+    asym = np.abs(D - D.T)
+    i_max, j_max = np.unravel_index(np.argmax(asym), asym.shape)
+    sub = asym[1:, 1:]
+
+    snaps = pd.read_excel(args.karayolu, sheet_name="Baglanti")
+    air_summ = pd.read_excel(args.istatistik_kusucusu, sheet_name="Özet")
+    air_ga = air_summ[air_summ["Yöntem"] == "Genetik Algoritma"].iloc[0]
+    air_hk = air_summ[air_summ["Yöntem"] == "Held-Karp (kesin)"].iloc[0]
+
+    longest = max(hk_legs[1:], key=lambda r: r["Ara mesafe (km)"])
+    data = {
+        "summary": summary,
+        "hk_legs": hk_legs,
+        "ga_median": float(ga_row["Medyan (km)"]),
+        "ga_worst_gap": float(ga_row["En kötü sapma (%)"]),
+        "locations": pd.read_excel(args.karayolu, sheet_name="Konumlar")[
+            ["Name", "Longitude", "Latitude"]].to_dict("records"),
+        "mw_u": float(mw.statistic), "mw_p": float(mw.pvalue),
+        "ga_mode_val": mode_val, "ga_mode_cnt": mode_cnt,
+        "ga_closest": closest, "ga_closest_gap": round((closest - opt) / opt * 100, 2),
+        "models": models,
+        "air_route_extra_km": round(m_air["road"] - m_road["road"], 2),
+        "air_route_extra_pct": round((m_air["road"] - m_road["road"]) / m_road["road"] * 100, 1),
+        "air_route_extra_min": round(m_air["time"] - m_road["time"], 1),
+        "time_saving_min": round(m_road["time"] - m_time["time"], 1),
+        "time_extra_km": round(m_time["road"] - m_road["road"], 2),
+        "ratio": {"mean": round(float(ratio.mean()), 2), "median": round(float(np.median(ratio)), 2),
+                  "min": round(float(ratio.min()), 2), "max": round(float(ratio.max()), 2)},
+        "asym": {"mean": round(float(asym[iu].mean()), 2), "max": round(float(asym.max()), 2),
+                 "max_pair": [names[i_max], names[j_max]],
+                 "mean_wo_k1": round(float(sub[np.triu_indices(n - 1, 1)].mean()), 2),
+                 "k1_out_minus_in": round(float(np.mean(D[0, 1:] - D[1:, 0])), 2)},
+        "snap_max_m": round(float(snaps["Bağlanma uzaklığı (m)"].max())),
+        "longest_leg": {"from": hk_legs[longest["Sıra"] - 1]["Kod"], "to": longest["Kod"],
+                        "km": longest["Ara mesafe (km)"], "min": longest["Ara süre (dk)"]},
+        "air_exp": {"opt": float(air_hk["En iyi (km)"]), "hk_sec": float(air_hk["Ort. çalışma süresi (sn)"]),
+                    "ga_hits": air_ga["Optimuma ulaşma"], "ga_mean": float(air_ga["Ortalama (km)"])},
+        "ga_opt_routes": sorted(set(runs[(runs["Yöntem"] == "Genetik Algoritma")
+                                         & (runs["Optimum"] == "Evet")]["Rota"])),
+    }
+    with open(args.cikti, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1,
+                  default=lambda o: o.item() if hasattr(o, "item") else str(o))
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(f"Optimum {opt:.2f} km, {hk_legs[-1]['Kümülatif süre (dk)']} dk: " + " → ".join(m_road["order"]))
+    print(f"Mann-Whitney U = {data['mw_u']:.0f}, p = {data['mw_p']:.2e}")
+    for m in models:
+        print(f"{m['Amaç']:18s} kuş {m['air']:7.2f}  yol {m['road']:7.2f}  süre {m['time']:6.1f}")
+    print("Çıktı:", args.cikti)
+
+
+if __name__ == "__main__":
+    main()
