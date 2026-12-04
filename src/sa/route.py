@@ -2,72 +2,60 @@ import random
 
 
 class RouteSA():
-    sequence = []
-    total_distance = -1
-    distance_matrix = None
+    """Benzetilmiş tavlamada tek bir çözüm (rota).
 
-    def __init__(self, distance_matrix, route_size=None, start = 0,stop = 1, sequence=None):
+    sequence: başlangıç ve bitiş noktaları hariç, ziyaret sırasına göre
+    noktaların 1 tabanlı numaraları. start, stop ve distance_matrix 0 tabanlıdır.
+    """
+
+    def __init__(self, distance_matrix, route_size=None, start=0, stop=1, sequence=None):
         self.distance_matrix = distance_matrix
         self.start = start
         self.stop = stop
 
-        if route_size:
+        # Verilen rota her zaman önceliklidir; verilmemişse rastgele rota üretilir.
+        if sequence is not None:
+            self.sequence = list(sequence)
+        elif route_size:
             self.create_random_sequence(route_size)
-        elif sequence:
-            self.sequence = sequence
         else:
-            exit
-
-        self.apply_2opt()
+            raise ValueError("route_size veya sequence verilmelidir.")
 
         self.total_distance = self.get_distance()
 
-    def get_distance(self):
-        total_distance = 0
-        sequence = self.sequence
-        total_distance += self.distance_matrix[self.start][sequence[0]-1]
-        
-        for i in range(0, len(sequence) - 1):
-            total_distance += self.distance_matrix[sequence[i] - 1][sequence[i + 1] - 1]
-        # total_distance += self.distance_matrix[0][sequence[-1] - 1]
-        total_distance += self.distance_matrix[sequence[-1] - 1][self.stop]
+    def get_distance(self, sequence=None):
+        """Başlangıç -> sequence -> bitiş yolunun toplam uzunluğu."""
+        if sequence is None:
+            sequence = self.sequence
+        d = self.distance_matrix
+
+        if not sequence:
+            return d[self.start][self.stop]
+
+        total_distance = d[self.start][sequence[0] - 1]
+        for i in range(len(sequence) - 1):
+            total_distance += d[sequence[i] - 1][sequence[i + 1] - 1]
+        total_distance += d[sequence[-1] - 1][self.stop]
         return total_distance
-    
-    def swap_two_cities(self):
-        new_route = self.sequence[:]
-        i, j = random.sample(range(1, len(self.sequence) - 1), 2)
-        new_route[i], new_route[j] = new_route[j], new_route[i]
-        self.sequence =new_route
-        
 
-        # self.apply_2opt()
+    def reversal_delta(self, i, j):
+        """sequence[i..j] ters çevrilirse toplam mesafedeki değişim.
 
-        self.total_distance = self.get_distance()
-        
-    def apply_2opt(self):
-        distance_matrix=self.distance_matrix
-        
-        n = len(self.sequence)
-        new_sequence = self.sequence.copy()
+        Yalnızca iki ucun bağlantısı değişir; bu yüzden O(1) hesaplanır.
+        Simetrik mesafe matrisi (d[a][b] == d[b][a]) varsayar.
+        """
+        d = self.distance_matrix
+        seq = self.sequence
+        a = self.start if i == 0 else seq[i - 1] - 1
+        b = seq[i] - 1
+        c = seq[j] - 1
+        e = self.stop if j == len(seq) - 1 else seq[j + 1] - 1
+        return d[a][c] + d[b][e] - d[a][b] - d[c][e]
 
-        for i in range(0, n - 2):
-            for j in range(i + 3, n):
-                current_connection = (
-                    distance_matrix[self.sequence[i] - 1][self.sequence[i + 1] - 1]
-                    + distance_matrix[self.sequence[j - 1] - 1][self.sequence[j] - 1]
-                )
+    def reverse(self, i, j):
+        """sequence[i..j] parçasını yerinde ters çevirir (2-opt hamlesi)."""
+        self.sequence[i:j + 1] = self.sequence[i:j + 1][::-1]
 
-                reversed_connection = (
-                    distance_matrix[self.sequence[i] - 1][self.sequence[j - 1] - 1]
-                    + distance_matrix[self.sequence[i + 1] - 1][self.sequence[j] - 1]
-                )
-
-                if reversed_connection < current_connection:
-                    new_sequence[i + 1 : j] = self.sequence[j - 1 : i : -1].copy()
-                    self.sequence = new_sequence.copy()
-                    self.total_distance = self.get_distance()
-
- 
     def create_random_sequence(self, route_size):
         self.sequence = list(range(1, route_size + 1))
         self.sequence = [city for city in self.sequence if city != (self.start + 1) and city != (self.stop + 1)]

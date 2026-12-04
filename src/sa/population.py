@@ -1,115 +1,103 @@
-# from localtileserver import get_folium_tile_layer, TileClient
-# tile_client = TileClient(fileNameGeoTIFF)
-# foliumMap = folium.Map(
-#                 location=tile_client.center(),
-#                 tiles=None, zoom_start=10,max_zoom=15,min_zoom=1, 
-#                 )
-# tile_layer = get_folium_tile_layer(tile_client, name='test',
-#                         control=True,
-#                         overlay=True)
-# foliumMap.add_child(tile_layer)
-
-
 import math
-from sa.route import RouteSA
-
 import random
+
+import numpy as np
+
+from sa.route import RouteSA
 
 
 class PopulationSA():
-    __instance = None
-    route_list = []  
-    current_generation = -1
-    route_size = None
-    distance_matrix = None
-    best_route = None
-    best_distance = None
-    pop_size = -1
-    number_of_children = -1
-    
-    T =  None
-    T_min  =None
-    alpha = None
+    """Benzetilmiş tavlama (Kirkpatrick, Gelatt ve Vecchi, 1983).
 
+    - Başlangıç çözümü: rastgele bir rota.
+    - Komşu çözüm: rastgele seçilen bir rota parçasının ters çevrilmesi (2-opt hamlesi).
+    - Kabul: daha kısa rota her zaman, daha uzun rota exp(-Δ/T) olasılıkla kabul edilir.
+    - İç döngü: her sıcaklıkta inner_iter komşu denenir.
+    - Dış döngü: T = alpha * T; T <= T_min olunca durur. max_generation verilirse
+      sıcaklık adımı sayısı ayrıca bununla sınırlanır (soğuma erken kesilebilir).
+
+    current_generation, tamamlanan sıcaklık adımı sayısıdır. best_found_at, en iyi
+    rotanın bulunduğu sıcaklık adımıdır (0: başlangıç rotası).
+    """
 
     def __init__(
         self,
-        max_generation,
-        pop_size,
         route_size,
-        number_of_children,
         distance_matrix,
         start,
         stop,
-        T = 1000.0,
-        T_min= 0.00001,
-        alpha= 0.995
+        T=1000.0,
+        T_min=0.00001,
+        alpha=0.995,
+        inner_iter=100,
+        max_generation=None,
     ):
-        self.max_generation= max_generation
-        self.pop_size = pop_size
+        if not 0 < alpha < 1:
+            raise ValueError("alpha 0 ile 1 arasında olmalıdır.")
+        if T <= 0 or T_min <= 0:
+            raise ValueError("T ve T_min pozitif olmalıdır.")
+
+        self.max_generation = max_generation
         self.route_size = route_size
-        self.number_of_children = number_of_children
         self.distance_matrix = distance_matrix
-        self.start= start
+        self.start = start
         self.stop = stop
         self.T = T
         self.T_min = T_min
         self.alpha = alpha
+        self.inner_iter = inner_iter
+        self.final_T = T
 
+        # O(1) komşu hesabı yalnızca simetrik matriste geçerlidir (ör. kuş uçuşu).
+        # Karayolu gibi asimetrik bir matriste rota uzunluğu baştan hesaplanır.
+        self.symmetric = bool(np.allclose(distance_matrix, np.transpose(distance_matrix)))
 
-        if PopulationSA.__instance != None:
-            raise NotImplemented("This is a singleton class.")
-
-        # Generate random population in given number
-        for _ in list(range(pop_size)):
-            self.route_list.append(
-                RouteSA(distance_matrix=distance_matrix, route_size=route_size, start=start,stop=stop)
-            )
-
-        self.sort()
-        self.best_route = self.route_list[0]
+        self.current_route = RouteSA(
+            distance_matrix=distance_matrix, route_size=route_size, start=start, stop=stop
+        )
+        self.best_route = RouteSA(
+            distance_matrix=distance_matrix, start=start, stop=stop, sequence=self.current_route.sequence
+        )
         self.best_distance = self.best_route.total_distance
         self.current_generation = 0
+        self.best_found_at = 0
 
-
-    
     def simulated_annealing(self):
-        current_route = self.best_route
-        current_distance = self.best_distance
-        best_route = current_route
-        best_distance = current_distance
+        current = self.current_route
+        best_sequence = list(current.sequence)
+        best_distance = current.total_distance
+        n = len(current.sequence)
         T = self.T
-        T_min = self.T_min
-        alpha = self.alpha
 
-        while self.current_generation < self.max_generation and T > T_min:
-            route = RouteSA(distance_matrix=self.distance_matrix,
-                          route_size=self.route_size, 
-                          start=self.start,
-                          stop=self.stop,
-                          sequence=current_route)
-            
-            route.swap_two_cities()
-            try:
-                acceptance_prob = math.exp((current_distance - route.total_distance) / T)            
-                if route.total_distance < current_distance or random.random() < acceptance_prob:
-                    current_route = route.sequence
-                    current_distance = route.total_distance
-                
-                if route.total_distance < best_distance:
-                    best_route = route.sequence
-                    best_distance = route.total_distance
-            except:
-                print(acceptance_prob, route.total_distance, current_distance)
-                
-            T *= alpha
-            
+        while n >= 2 and T > self.T_min and (
+            self.max_generation is None or self.current_generation < self.max_generation
+        ):
+            for _ in range(self.inner_iter):
+                i, j = sorted(random.sample(range(n), 2))
+
+                if self.symmetric:
+                    delta = current.reversal_delta(i, j)
+                else:
+                    seq = current.sequence
+                    candidate = seq[:i] + seq[i:j + 1][::-1] + seq[j + 1:]
+                    delta = current.get_distance(candidate) - current.total_distance
+
+                if delta < 0 or random.random() < math.exp(-delta / T):
+                    current.reverse(i, j)
+                    current.total_distance += delta
+
+                    if current.total_distance < best_distance:
+                        best_sequence = list(current.sequence)
+                        best_distance = current.total_distance
+                        self.best_found_at = self.current_generation + 1
+
+            T *= self.alpha
             self.current_generation += 1
-        
-        return best_route, best_distance
- 
 
-    def sort(self):
-        self.route_list = sorted(
-            self.route_list, key=lambda route: route.total_distance
+        self.final_T = T
+        # Biriken kayan nokta hatası olmasın diye en iyi rota baştan hesaplanır.
+        self.best_route = RouteSA(
+            distance_matrix=self.distance_matrix, start=self.start, stop=self.stop, sequence=best_sequence
         )
+        self.best_distance = self.best_route.total_distance
+        return self.best_route, self.best_distance
