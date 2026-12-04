@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pandas as pd
 from haversine import haversine
@@ -13,10 +15,12 @@ class Data:
         self.__set_distance_matrix()
 
     def __set_data(self, data_path):
-        if data_path[data_path.find('.'):] == ".xlsx" or data_path[data_path.find('.'):] == ".xls":            
+        # Uzantı yolun sonundan alınır (klasör adlarındaki noktalar, ör. "gmail.com", karışmasın).
+        extension = os.path.splitext(data_path)[1].lower()
+        if extension in (".xlsx", ".xls"):
             print("reading excel file")
             self.dataset = pd.read_excel(data_path)
-        elif data_path[data_path.find('.'):] == ".csv":
+        elif extension == ".csv":
             print("reading csv file")
             self.dataset = pd.read_csv(data_path, delimiter=';' ,encoding='utf-8', decimal=',')
 

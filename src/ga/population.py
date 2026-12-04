@@ -44,6 +44,8 @@ class PopulationGA():
         self.mutation_percent = mutation_percent
         self.start= start
         self.stop = stop
+        # Sınıf düzeyindeki liste tüm çalıştırmalarca paylaşılıyordu; her çalıştırma boş listeyle başlar.
+        self.route_list = []
         if PopulationGA.__instance != None:
             raise NotImplemented("This is a singleton class.")
 
@@ -62,7 +64,7 @@ class PopulationGA():
         parent_count = self.number_of_children * 2
         parent_list = []
 
-        max_random = (self.pop_size * (self.pop_size + 1)) / 2
+        max_random = (self.pop_size * (self.pop_size + 1)) // 2
 
         for i in range(0, parent_count):
             k = 1

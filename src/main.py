@@ -14,6 +14,8 @@ from ga.route import RouteGA
 from Worker import  Worker
 import ga.ga_tsp as ga_tsp
 import sa.sa_tsp as sa_tsp
+import hk.hk_tsp as hk_tsp
+from hk.held_karp import MAX_INTERMEDIATE
 from PyQt6.QtCore import pyqtSignal as Signal, pyqtSlot as Slot
 
 sys.path.append(os.path.abspath("."))
@@ -31,6 +33,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
     def __init__(self, *args, obj=None, **kwargs):
         super(MainWindow, self).__init__(*args, **kwargs)
         self.setupUi(self)
+        self.extend_ui()
 
         self.setWindowTitle("Rota Optimizasyonu")
 
@@ -41,18 +44,44 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         
         self.btn_start_ga.setEnabled(False)
         self.btn_start_sa.setEnabled(False)
-        
-        
+        self.btn_start_hk.setEnabled(False)
+
+
         self.btn_export.setEnabled(False)
 
         self.btn_import.clicked.connect(self.import_data)
         self.btn_start_ga.clicked.connect(self.start_btn_ga)
         self.btn_start_sa.clicked.connect(self.start_btn_sa)
+        self.btn_start_hk.clicked.connect(self.start_hk)
         self.btn_export.clicked.connect(self.save_results)
 
         self.cmbYontem.currentIndexChanged.connect(self.yontem_changed)
         # self.timer = QTimer()
         # self.timer.timeout.connect(self.auto_draw)
+
+    def extend_ui(self):
+        """Ui_MainWindow'a eklemeler. pyuic6 ile yeniden üretilince kaybolmasın diye burada."""
+        # BT: her sıcaklıkta denenecek komşu çözüm sayısı
+        self.txt_inner_iter_value = QLineEdit("100", parent=self.layoutWidget_4)
+        self.formLayout_5.insertRow(3, "İç döngü (L)", self.txt_inner_iter_value)
+        self.layoutWidget_4.resize(self.layoutWidget_4.width(), 165)
+
+        # Held-Karp (kesin çözüm) sekmesi
+        hk_tab = QWidget()
+        hk_layout = QVBoxLayout(hk_tab)
+        hk_info = QLabel(f"Kesin (optimum) rota. En fazla {MAX_INTERMEDIATE} ara nokta.")
+        hk_info.setWordWrap(True)
+        hk_layout.addWidget(hk_info)
+        self.btn_start_hk = QPushButton("Baslat")
+        hk_layout.addWidget(self.btn_start_hk)
+        hk_layout.addStretch(1)
+        self.tabWidget_3.addTab(hk_tab, "Held-Karp (Kesin)")
+
+        # BT soğuma T_min'e inene kadar sürer; bu iki alan yalnızca GA'yı etkiler.
+        self.label_4.setText("Maksimum Döngü (GA)")
+        self.label_5.setText("Populasyon Sayısı (GA)")
+        self.cmbYontem.setItemText(2, "Held-Karp (Kesin)")
+
     def closeEvent(self, event):
         # Ask for confirmation before closing
         confirmation = QMessageBox.question(self, "Kapat", "Pencereyi kapatmak istediğinize emin misiniz?",
@@ -138,6 +167,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
             self.btn_start_ga.setEnabled(True)
             self.btn_start_sa.setEnabled(True)
+            self.btn_start_hk.setEnabled(True)
             self.btn_export.setEnabled(True)
 
             self.last_best_distance = -1
@@ -162,16 +192,18 @@ class MainWindow(Ui_MainWindow, QMainWindow):
                 t= float(self.txt_t_value.text())
                 t_min = float(self.txt_t_min_value.text())
                 alpha = float(self.txt_alpha_value.text())
+                inner_iter = int(self.txt_inner_iter_value.text())
+                # BT T_min'e kadar soğur; "Maksimum Döngü" soğumayı erken keseceği için verilmez.
                 self.tsp.set_problem(
-                    pop_size=pop_size,
-                    number_of_children=childrensize,
-                    max_generation=maxgeneration,
                     start = start,
                     stop = stop,
                     T = t,
                     T_min = t_min,
-                    alpha = alpha
+                    alpha = alpha,
+                    inner_iter = inner_iter
                 )
+            elif type(self.tsp) == hk_tsp.HK_TSP:
+                self.tsp.set_problem(start = start, stop = stop)
             elif type(self.tsp) == ga_tsp.GA_TSP:
                 
                 mutationpercent = float(self.txt_mutationpercent_value.text())
@@ -187,6 +219,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
             self.btn_start_sa.setEnabled(True)
             self.btn_start_ga.setEnabled(True)
+            self.btn_start_hk.setEnabled(True)
 
             # Deactivate parameter controls
             # self.txt_maxgeneration_value.setEnabled(False)
@@ -197,13 +230,16 @@ class MainWindow(Ui_MainWindow, QMainWindow):
             self.lbl_generation_value.setText("")
             self.lbl_distance_value.setText("")
             self.btn_export.setEnabled(True)
+            return True
 
         except Exception as ex:
-            pass
+            show_alert(f"Ayarlar geçersiz: {ex}")
+            return False
 
     def start_btn_ga(self):
         if self.magic_button_case_ga == "Start":
-            self.start_ga()
+            if not self.start_ga():
+                return
             self.magic_button_case_ga = "Stop"
             self.btn_start_ga.setText("Stop")
         elif self.magic_button_case_ga == "Stop":
@@ -215,7 +251,8 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         
     def start_btn_sa(self):
         if self.magic_button_case_sa == "Start":
-            self.start_sa()
+            if not self.start_sa():
+                return
             self.magic_button_case_sa = "Stop"
             self.btn_start_sa.setText("Stop")
         elif self.magic_button_case_sa == "Stop":
@@ -245,10 +282,13 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         
         self.tsp = ga_tsp.GA_TSP(
                 data_path=self.fileName,
-            ) 
-  
-        self.save_settings()
-        
+            )
+
+        if not self.save_settings():
+            self.stop()
+            self.btn_start_ga.setText("Start")
+            return False
+
         # self.tsp.start_ga(self.progress_ga)
         
         
@@ -259,6 +299,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.worker_thread.finished.connect(self.stop_ga_thread)
         self.tsp.result.connect(self.progress_)
         self.worker_thread.start()
+        return True
 
 
         
@@ -273,8 +314,11 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.tsp = sa_tsp.SA_TSP(
                 data_path=self.fileName,
             )
-        self.save_settings()
-        
+        if not self.save_settings():
+            self.stop()
+            self.btn_start_sa.setText("Start")
+            return False
+
         # self.tsp.start_sa(self.progress_ga)
         
 
@@ -286,7 +330,26 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.worker_thread.finished.connect(self.stop_sa_thread)
         self.tsp.result.connect(self.progress_)
         self.worker_thread.start()
-           
+        return True
+
+    def start_hk(self):
+        print("start_hk")
+
+        self.tsp = hk_tsp.HK_TSP(
+                data_path=self.fileName,
+            )
+        if not self.save_settings():
+            return
+
+        self.btn_start_hk.setEnabled(False)
+
+        self.worker_thread = QThread()
+        self.tsp.moveToThread(self.worker_thread)
+        self.worker_thread.started.connect(self.start_hk_thread)
+        self.worker_thread.finished.connect(self.stop_hk_thread)
+        self.tsp.result.connect(self.progress_)
+        self.worker_thread.start()
+
 
 
            
@@ -308,7 +371,17 @@ class MainWindow(Ui_MainWindow, QMainWindow):
     def stop_sa_thread(self):
         print("stop_sa_thread")
         self.btn_start_sa.setText("Start")
-        
+
+
+    def start_hk_thread(self):
+        print("start_hk_thread")
+        self.tsp.start_hk_thread()
+
+
+    def stop_hk_thread(self):
+        print("stop_hk_thread")
+        self.btn_start_hk.setEnabled(True)
+
         
     def progress_(self, population : PopulationGA):
         # time.sleep(1)
