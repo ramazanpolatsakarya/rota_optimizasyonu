@@ -20,9 +20,9 @@ Komutlar proje kökünden çalıştırılır.
    python src/benchmark.py --veri Kitap1.xlsx --cikti istatistik_kusucusu.xlsx
    ```
 
-3. **Metindeki sayılar**: `python makale/veri.py` dosyası `makale/data.json`'ı üretir. Bu dosyada koşu özeti, optimum güzergâh, Mann–Whitney testi, rota karşılaştırmaları, asimetri ve dolambaç oranları bulunur.
+3. **Metindeki sayılar**: `python makale/veri.py` dosyası `makale/data.json`'ı üretir. Bu dosyada koşu özeti, yöntemlerin optimuma ulaşma sayıları ve optimumu buldukları adım, optimum güzergâh, rota karşılaştırmaları, asimetri ve dolambaç oranları bulunur. GA ve BT sonuçları birbirinden farklıysa Mann–Whitney testi de hesaplanır.
 
-4. **Şekiller 1, 2, 4 ve 5**:
+4. **Şekiller 1, 2 ve 4**:
 
    ```
    python makale/sekiller.py --cikti "../Ön Çalışma-2 şekiller"
@@ -48,7 +48,7 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 |---|---|
 | `veri.py` | `data.json`'ı üretir |
 | `data.json` | Makale metnindeki tüm sayılar |
-| `sekiller.py` | Akış şemaları, çalışma alanı ve rota haritaları, koşu dağılımı grafiği |
+| `sekiller.py` | Akış şemaları, çalışma alanı ve rota haritaları |
 | `optimum_rota.json` | Optimum rotanın OSRM yol geometrisi. Ziyaret sırası değişince yeniden alınır |
 | `ekran_goruntusu.py` | Yazılım arayüzünün görüntüsü (Şekil 3) |
 | `belge.js` | Word belgesi (docx). Metin bu dosyada, sayılar `data.json`'dan gelir |
@@ -63,4 +63,5 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 ## Notlar
 
 - Metinde sayıya dayanmayan anlatımlar `belge.js`'te elle yazılmıştır. Rota sırası değişirse bunların gözden geçirilmesi gerekir: Bölüm 3.1'deki rota anlatımı ve eşit uzunluktaki ikinci optimum, Bölüm 3.3'teki ziyaret sırası karşılaştırması ve Tablo 6 (Held-Karp ölçeklenebilirliği, rastgele matrislerle ölçülür).
+- Bölüm 3.2, 4 ve 5, GA ile BT'nin her koşuda optimuma ulaştığı sonuca göre yazılmıştır. Bu artık geçerli değilse `belge.js` hata vererek durur; metnin yeniden yazılması gerekir.
 - Sarı vurgulu `[...]` alanlar yazarların dolduracağı yer tutuculardır. Köşeli parantezsiz sarı vurgulu metin (`<hl>`), yazarların onaylaması gereken taslaktır.
