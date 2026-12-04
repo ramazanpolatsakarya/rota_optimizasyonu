@@ -4,43 +4,43 @@
    "Yöntem": "Genetik Algoritma",
    "Koşu": 30,
    "En iyi (km)": 680.39,
-   "Ortalama (km)": 701.64,
-   "Std. sapma (km)": 24.33,
-   "En kötü (km)": 756.38,
-   "Medyan (km)": 688.61,
-   "Optimuma ulaşma": "8/30",
-   "Ort. sapma (%)": 3.12,
-   "En kötü sapma (%)": 11.17,
-   "Ort. son iyileşme adımı": 77,
-   "Ort. çalışma süresi (sn)": 0.318
+   "Ortalama (km)": 680.39,
+   "Std. sapma (km)": 0,
+   "En kötü (km)": 680.39,
+   "Medyan (km)": 680.39,
+   "Optimuma ulaşma": "30/30",
+   "Ort. sapma (%)": 0,
+   "En kötü sapma (%)": 0,
+   "Ort. son iyileşme adımı": 0.5,
+   "Ort. çalışma süresi (sn)": 0.46
   },
   {
    "Yöntem": "Benzetilmiş Tavlama",
    "Koşu": 30,
    "En iyi (km)": 680.39,
    "Ortalama (km)": 680.39,
-   "Std. sapma (km)": 0.0,
+   "Std. sapma (km)": 0,
    "En kötü (km)": 680.39,
    "Medyan (km)": 680.39,
    "Optimuma ulaşma": "30/30",
-   "Ort. sapma (%)": 0.0,
-   "En kötü sapma (%)": 0.0,
-   "Ort. son iyileşme adımı": 941,
-   "Ort. çalışma süresi (sn)": 1.172
+   "Ort. sapma (%)": 0,
+   "En kötü sapma (%)": 0,
+   "Ort. son iyileşme adımı": 940.9,
+   "Ort. çalışma süresi (sn)": 1.17
   },
   {
    "Yöntem": "Held-Karp (kesin)",
    "Koşu": 1,
    "En iyi (km)": 680.39,
    "Ortalama (km)": 680.39,
-   "Std. sapma (km)": 0.0,
+   "Std. sapma (km)": 0,
    "En kötü (km)": 680.39,
    "Medyan (km)": 680.39,
    "Optimuma ulaşma": "1/1",
-   "Ort. sapma (%)": 0.0,
-   "En kötü sapma (%)": 0.0,
+   "Ort. sapma (%)": 0,
+   "En kötü sapma (%)": 0,
    "Ort. son iyileşme adımı": "-",
-   "Ort. çalışma süresi (sn)": 0.178
+   "Ort. çalışma süresi (sn)": 0.182
   }
  ],
  "hk_legs": [
@@ -215,8 +215,8 @@
    "Kümülatif süre (dk)": 709.3
   }
  ],
- "ga_median": 688.61,
- "ga_worst_gap": 11.17,
+ "ga_median": 680.39,
+ "ga_worst_gap": 0.0,
  "locations": [
   {
    "Name": "K1",
@@ -304,12 +304,32 @@
    "Latitude": 36.2904461139887
   }
  ],
- "mw_u": 780.0,
- "mw_p": 1.65444253139545e-08,
- "ga_mode_val": 688.61,
- "ga_mode_cnt": 6,
- "ga_closest": 680.58,
- "ga_closest_gap": 0.03,
+ "mw_u": null,
+ "mw_p": null,
+ "ga_mode_val": null,
+ "ga_mode_cnt": 0,
+ "ga_closest": null,
+ "ga_closest_gap": null,
+ "found": {
+  "ga": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 0.5,
+   "step_min": 0,
+   "step_max": 11,
+   "step0": 26,
+   "opt_routes": 2
+  },
+  "sa": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 940.9,
+   "step_min": 803,
+   "step_max": 1124,
+   "step0": 0,
+   "opt_routes": 2
+  }
+ },
  "models": [
   {
    "Amaç": "Kuş uçuşu mesafe",
@@ -417,9 +437,27 @@
  },
  "air_exp": {
   "opt": 430.99,
-  "hk_sec": 0.181,
-  "ga_hits": "10/30",
-  "ga_mean": 445.8
+  "hk_sec": 0.182,
+  "ga_hits": "30/30",
+  "ga_mean": 430.99,
+  "ga": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 1.1,
+   "step_min": 0,
+   "step_max": 7,
+   "step0": 17,
+   "opt_routes": 1
+  },
+  "sa": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 1330.9,
+   "step_min": 1121,
+   "step_max": 1483,
+   "step0": 0,
+   "opt_routes": 1
+  }
  },
  "ga_opt_routes": [
   "K1 → K11 → K13 → K3 → K4 → K17 → K14 → K7 → K12 → K9 → K8 → K10 → K6 → K15 → K5 → K16 → K2",

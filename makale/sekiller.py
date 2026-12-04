@@ -1,4 +1,4 @@
-"""Makale şekilleri: akış şemaları, çalışma alanı ve optimum rota haritaları, 30 koşu dağılımı.
+"""Makale şekilleri: akış şemaları, çalışma alanı ve optimum rota haritaları.
 
 Kullanım (proje kökünden):
     python makale/sekiller.py --cikti "../Ön Çalışma-2 şekiller"
@@ -24,7 +24,6 @@ from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
 import numpy as np
 import pandas as pd
 from PIL import Image
-from scipy.stats import mannwhitneyu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -36,7 +35,7 @@ TILE_CACHE = os.path.join(HERE, ".onbellek")
 OUT = os.path.join(HERE, "cikti", "sekiller")
 
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-C1, C2 = "#257de0", "#f47230"        # kategorik 1 (GA, rota), kategorik 2 (BT)
+C1 = "#257de0"                       # kategorik 1 (rota)
 plt.rcParams.update({"font.family": "Arial", "font.size": 7.5, "text.color": INK,
                      "axes.edgecolor": AXIS, "mathtext.fontset": "custom", "mathtext.rm": "Arial",
                      "mathtext.it": "Arial:italic", "mathtext.bf": "Arial:bold", "axes.labelcolor": INK2,
@@ -286,67 +285,6 @@ def map_figure(loc, name, route=None, order=None):
     save(fig, name)
 
 
-# ---------------------------------------------------------------- 30 koşu dağılımı
-def tr(v, nd=2):
-    """Türkçe ondalık virgülü."""
-    return f"{v:.{nd}f}".replace(".", ",")
-
-
-def runs_chart(xlsx):
-    """Yığılmış nokta grafiği: x = rota uzunluğu, aynı sonuçlar üst üste; her yöntem ayrı panel."""
-    runs = pd.read_excel(xlsx, sheet_name="Koşular")
-    summ = pd.read_excel(xlsx, sheet_name="Özet")
-    opt = float(summ.loc[summ["Yöntem"].str.startswith("Held"), "En iyi (km)"].iloc[0])
-    ga = runs.loc[runs["Yöntem"] == "Genetik Algoritma", "Mesafe (km)"].to_numpy()
-    sa = runs.loc[runs["Yöntem"] == "Benzetilmiş Tavlama", "Mesafe (km)"].to_numpy()
-    u, p = mannwhitneyu(ga, sa, alternative="two-sided")
-    print(f"Mann-Whitney U: U={u:.1f}, p={p:.2e}; GA medyan {np.median(ga):.2f}, BT medyan {np.median(sa):.2f}")
-
-    series = [("Genetik algoritma", ga, C1), ("Benzetilmiş tavlama", sa, C2)]
-
-    def columns(vals):
-        """Optimumdan itibaren 1 km'lik dilimlere düşen sonuçlar tek sütunda; sütun x'i dilimin en küçük değeri."""
-        groups = {}
-        for v in sorted(round(float(x), 2) for x in vals):
-            groups.setdefault(int(math.floor(v - opt + 1e-9)), []).append(v)
-        return [(g[0], g) for g in groups.values()]
-
-    stacks = [columns(v) for _, v, _ in series]
-    heights = [max(len(g) for _, g in st) for st in stacks]
-    fig, axes = plt.subplots(2, 1, figsize=(8.5 * CM, 8.4 * CM), sharex=True,
-                             gridspec_kw=dict(height_ratios=[h + 5 for h in heights]))
-    fig.subplots_adjust(left=0.05, right=0.97, top=0.97, bottom=0.11, hspace=0.12)
-    ms = 3.6
-    for ax, (name, vals, col), st, h in zip(axes, series, stacks, heights):
-        ax.set_ylim(0.2, h + 4.6)
-        ax.set_yticks([])
-        for sp in ("top", "right", "left"):
-            ax.spines[sp].set_visible(False)
-        ax.tick_params(axis="x", length=2.5, color=AXIS)
-        ax.xaxis.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True)
-        for x, group in st:
-            for k, v in enumerate(group, start=1):
-                hit = abs(v - opt) < 0.005
-                ax.plot([x], [k], "o", ms=ms, ls="none", zorder=3,
-                        mfc=col if (hit or x != opt) else "white", mec=col if (x == opt and not hit) else "white",
-                        mew=0.8 if (x == opt and not hit) else 0.5)
-            if len(group) >= 2:
-                ax.text(x + 1.0, len(group), f"{len(group)}", ha="left", va="center", fontsize=6.2, color=INK2)
-        ax.axvline(opt, color=INK, lw=0.8, ls=(0, (4, 2)), zorder=2)
-        hits = int(np.sum(np.abs(vals - opt) < 0.005))
-        ax.text(1.0, 1.0, name, transform=ax.transAxes, ha="right", va="top", fontsize=7.5, fontweight="bold")
-        ax.text(1.0, 1.0, f"\nort. {tr(np.mean(vals))} km · std. sapma {tr(np.std(vals, ddof=1))} km · "
-                          f"optimum {hits}/{len(vals)}", transform=ax.transAxes, ha="right", va="top",
-                fontsize=6.5, color=INK2, linespacing=1.6)
-    axes[-1].set_xlim(676, 780)
-    axes[-1].set_xlabel("Rota uzunluğu (km)")
-    axes[-1].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f}"))
-    axes[0].annotate(f"Held-Karp optimumu\n{tr(opt)} km", (opt, heights[0] + 3.2), xytext=(6, 0),
-                     textcoords="offset points", ha="left", va="center", fontsize=6.3, color=INK)
-    save(fig, "Sekil_5_kosu_dagilimi.png")
-    return u, p
-
-
 def route_geometry(loc, order, server):
     """Optimum rotanın (boylam, enlem) yol geometrisi; ziyaret sırası aynıysa saklanan dosyadan."""
     if os.path.exists(ROUTE_CACHE):
@@ -371,7 +309,7 @@ def route_geometry(loc, order, server):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Makale şekillerini (1, 2, 4, 5) üretir.")
+    ap = argparse.ArgumentParser(description="Makale şekillerini (1, 2 ve 4) üretir.")
     ap.add_argument("--cikti", default=OUT, help="Şekil klasörü")
     ap.add_argument("--karayolu", default=os.path.join(PROJECT, "Kitap1_karayolu.xlsx"))
     ap.add_argument("--istatistik", default=os.path.join(PROJECT, "istatistik_karayolu.xlsx"))
@@ -387,4 +325,3 @@ if __name__ == "__main__":
     legs = pd.read_excel(args.istatistik, sheet_name="Güzergâh")
     order = list(legs.loc[legs["Yöntem"] == "Held-Karp (optimum)", "Kod"])
     map_figure(loc, "Sekil_4_optimum_rota.png", route=route_geometry(loc, order, args.sunucu), order=order)
-    runs_chart(args.istatistik)

@@ -59,17 +59,27 @@ def main():
     summary = summ.to_dict("records")
     for r in summary:
         if r["Ort. son iyileşme adımı"] != "-":
-            r["Ort. son iyileşme adımı"] = int(round(float(r["Ort. son iyileşme adımı"])))
+            r["Ort. son iyileşme adımı"] = round(float(r["Ort. son iyileşme adımı"]), 1)
     hk_legs = legs_all[legs_all["Yöntem"] == "Held-Karp (optimum)"].to_dict("records")
     opt = float(summ.loc[summ["Yöntem"] == "Held-Karp (kesin)", "En iyi (km)"].iloc[0])
     ga_row = summ[summ["Yöntem"] == "Genetik Algoritma"].iloc[0]
 
     ga = runs[runs["Yöntem"] == "Genetik Algoritma"]["Mesafe (km)"].to_numpy()
     sa = runs[runs["Yöntem"] == "Benzetilmiş Tavlama"]["Mesafe (km)"].to_numpy()
-    mw = mannwhitneyu(ga, sa, alternative="two-sided")
+    # Tüm koşular aynı sonucu verdiyse iki dağılımı karşılaştıracak bir test anlamlı değildir.
+    mw = mannwhitneyu(ga, sa, alternative="two-sided") if np.ptp(np.concatenate([ga, sa])) > 0.005 else None
     non_opt = [round(float(x), 2) for x in ga if x - opt > 0.05]
-    mode_val, mode_cnt = Counter(non_opt).most_common(1)[0]
-    closest = min(non_opt)
+    mode_val, mode_cnt = Counter(non_opt).most_common(1)[0] if non_opt else (None, 0)
+    closest = min(non_opt) if non_opt else None
+
+    def found(df, method):
+        """Optimuma ulaşma ve en iyi çözümün bulunduğu son iyileşme adımının özeti."""
+        r = df[df["Yöntem"] == method]
+        steps = r["Son iyileşme adımı"].astype(float)
+        return {"hits": int((r["Optimum"] == "Evet").sum()), "runs": len(r),
+                "step_mean": round(float(steps.mean()), 1), "step_min": int(steps.min()),
+                "step_max": int(steps.max()), "step0": int((steps == 0).sum()),
+                "opt_routes": int(r.loc[r["Optimum"] == "Evet", "Rota"].nunique())}
 
     models = []
     for lab, s in [("Kuş uçuşu mesafe", solve(A)), ("Karayolu mesafe", solve(D)), ("Karayolu süre", solve(T))]:
@@ -85,6 +95,7 @@ def main():
 
     snaps = pd.read_excel(args.karayolu, sheet_name="Baglanti")
     air_summ = pd.read_excel(args.istatistik_kusucusu, sheet_name="Özet")
+    air_runs = pd.read_excel(args.istatistik_kusucusu, sheet_name="Koşular")
     air_ga = air_summ[air_summ["Yöntem"] == "Genetik Algoritma"].iloc[0]
     air_hk = air_summ[air_summ["Yöntem"] == "Held-Karp (kesin)"].iloc[0]
 
@@ -96,9 +107,10 @@ def main():
         "ga_worst_gap": float(ga_row["En kötü sapma (%)"]),
         "locations": pd.read_excel(args.karayolu, sheet_name="Konumlar")[
             ["Name", "Longitude", "Latitude"]].to_dict("records"),
-        "mw_u": float(mw.statistic), "mw_p": float(mw.pvalue),
+        "mw_u": float(mw.statistic) if mw else None, "mw_p": float(mw.pvalue) if mw else None,
         "ga_mode_val": mode_val, "ga_mode_cnt": mode_cnt,
-        "ga_closest": closest, "ga_closest_gap": round((closest - opt) / opt * 100, 2),
+        "ga_closest": closest, "ga_closest_gap": round((closest - opt) / opt * 100, 2) if closest else None,
+        "found": {"ga": found(runs, "Genetik Algoritma"), "sa": found(runs, "Benzetilmiş Tavlama")},
         "models": models,
         "air_route_extra_km": round(m_air["road"] - m_road["road"], 2),
         "air_route_extra_pct": round((m_air["road"] - m_road["road"]) / m_road["road"] * 100, 1),
@@ -115,7 +127,8 @@ def main():
         "longest_leg": {"from": hk_legs[longest["Sıra"] - 1]["Kod"], "to": longest["Kod"],
                         "km": longest["Ara mesafe (km)"], "min": longest["Ara süre (dk)"]},
         "air_exp": {"opt": float(air_hk["En iyi (km)"]), "hk_sec": float(air_hk["Ort. çalışma süresi (sn)"]),
-                    "ga_hits": air_ga["Optimuma ulaşma"], "ga_mean": float(air_ga["Ortalama (km)"])},
+                    "ga_hits": air_ga["Optimuma ulaşma"], "ga_mean": float(air_ga["Ortalama (km)"]),
+                    "ga": found(air_runs, "Genetik Algoritma"), "sa": found(air_runs, "Benzetilmiş Tavlama")},
         "ga_opt_routes": sorted(set(runs[(runs["Yöntem"] == "Genetik Algoritma")
                                          & (runs["Optimum"] == "Evet")]["Rota"])),
     }
@@ -125,7 +138,11 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"Optimum {opt:.2f} km, {hk_legs[-1]['Kümülatif süre (dk)']} dk: " + " → ".join(m_road["order"]))
-    print(f"Mann-Whitney U = {data['mw_u']:.0f}, p = {data['mw_p']:.2e}")
+    if mw:
+        print(f"Mann-Whitney U = {data['mw_u']:.0f}, p = {data['mw_p']:.2e}")
+    for k, v in data["found"].items():
+        print(f"{k.upper()}: optimum {v['hits']}/{v['runs']}, son iyileşme adımı ort. {v['step_mean']} "
+              f"(en az {v['step_min']}, en çok {v['step_max']}; ilk adımda {v['step0']}), farklı optimum rota {v['opt_routes']}")
     for m in models:
         print(f"{m['Amaç']:18s} kuş {m['air']:7.2f}  yol {m['road']:7.2f}  süre {m['time']:6.1f}")
     print("Çıktı:", args.cikti)
