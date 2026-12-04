@@ -11,8 +11,8 @@
    "Optimuma ulaşma": "30/30",
    "Ort. sapma (%)": 0,
    "En kötü sapma (%)": 0,
-   "Ort. son iyileşme adımı": 0.5,
-   "Ort. çalışma süresi (sn)": 0.46
+   "Ort. son iyileşme adımı": 0.3,
+   "Ort. çalışma süresi (sn)": 0.518
   },
   {
    "Yöntem": "Benzetilmiş Tavlama",
@@ -40,7 +40,7 @@
    "Ort. sapma (%)": 0,
    "En kötü sapma (%)": 0,
    "Ort. son iyileşme adımı": "-",
-   "Ort. çalışma süresi (sn)": 0.182
+   "Ort. çalışma süresi (sn)": 0.189
   }
  ],
  "hk_legs": [
@@ -314,9 +314,9 @@
   "ga": {
    "hits": 30,
    "runs": 30,
-   "step_mean": 0.5,
+   "step_mean": 0.3,
    "step_min": 0,
-   "step_max": 11,
+   "step_max": 4,
    "step0": 26,
    "opt_routes": 2
   },
@@ -437,15 +437,15 @@
  },
  "air_exp": {
   "opt": 430.99,
-  "hk_sec": 0.182,
+  "hk_sec": 0.205,
   "ga_hits": "30/30",
   "ga_mean": 430.99,
   "ga": {
    "hits": 30,
    "runs": 30,
-   "step_mean": 1.1,
+   "step_mean": 1.2,
    "step_min": 0,
-   "step_max": 7,
+   "step_max": 8,
    "step0": 17,
    "opt_routes": 1
   },
