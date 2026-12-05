@@ -56,6 +56,8 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.btn_export.clicked.connect(self.save_results)
 
         self.cmbYontem.currentIndexChanged.connect(self.yontem_changed)
+        # "Yöntem" listesi ile yöntem sekmeleri aynı sırada (GA, BT, Held-Karp); biri değişince diğeri izler.
+        self.tabWidget_3.currentChanged.connect(self.cmbYontem.setCurrentIndex)
         # self.timer = QTimer()
         # self.timer.timeout.connect(self.auto_draw)
 
@@ -72,7 +74,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         hk_info = QLabel(f"Kesin (optimum) rota. En fazla {MAX_INTERMEDIATE} ara nokta.")
         hk_info.setWordWrap(True)
         hk_layout.addWidget(hk_info)
-        self.btn_start_hk = QPushButton("Baslat")
+        self.btn_start_hk = QPushButton("Başlat")
         hk_layout.addWidget(self.btn_start_hk)
         hk_layout.addStretch(1)
         self.tabWidget_3.addTab(hk_tab, "Held-Karp (Kesin)")
@@ -86,6 +88,8 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.label_4.setText("Maksimum Döngü (GA)")
         self.label_5.setText("Populasyon Sayısı (GA)")
         self.cmbYontem.setItemText(2, "Held-Karp (Kesin)")
+        self.btn_start_ga.setText("Başlat")
+        self.btn_start_sa.setText("Başlat")
 
     def closeEvent(self, event):
         # Ask for confirmation before closing
@@ -116,6 +120,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
     
     def yontem_changed(self):
         print("yontem_changed")
+        self.tabWidget_3.setCurrentIndex(self.cmbYontem.currentIndex())
        
             
 
@@ -248,11 +253,11 @@ class MainWindow(Ui_MainWindow, QMainWindow):
             if not self.start_ga():
                 return
             self.magic_button_case_ga = "Stop"
-            self.btn_start_ga.setText("Stop")
+            self.btn_start_ga.setText("Durdur")
         elif self.magic_button_case_ga == "Stop":
             self.stop()
             self.magic_button_case_ga = "Start"
-            self.btn_start_ga.setText("Start")
+            self.btn_start_ga.setText("Başlat")
         else:
             pass
         
@@ -261,11 +266,11 @@ class MainWindow(Ui_MainWindow, QMainWindow):
             if not self.start_sa():
                 return
             self.magic_button_case_sa = "Stop"
-            self.btn_start_sa.setText("Stop")
+            self.btn_start_sa.setText("Durdur")
         elif self.magic_button_case_sa == "Stop":
             self.stop()
             self.magic_button_case_sa = "Start"
-            self.btn_start_sa.setText("Start")
+            self.btn_start_sa.setText("Başlat")
         else:
             pass
     
@@ -284,7 +289,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
         self.start()
         
-        self.btn_start_ga.setText("Stop")      
+        self.btn_start_ga.setText("Durdur")
         
         
         self.tsp = ga_tsp.GA_TSP(
@@ -293,7 +298,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
         if not self.save_settings():
             self.stop()
-            self.btn_start_ga.setText("Start")
+            self.btn_start_ga.setText("Başlat")
             return False
 
         # self.tsp.start_ga(self.progress_ga)
@@ -315,7 +320,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
         self.start()
         
-        self.btn_start_sa.setText("Stop")      
+        self.btn_start_sa.setText("Durdur")
         
         
         self.tsp = sa_tsp.SA_TSP(
@@ -323,7 +328,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
             )
         if not self.save_settings():
             self.stop()
-            self.btn_start_sa.setText("Start")
+            self.btn_start_sa.setText("Başlat")
             return False
 
         # self.tsp.start_sa(self.progress_ga)
@@ -367,7 +372,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
   
     def stop_ga_thread(self):
         print("stop_ga_thread")
-        self.btn_start_ga.setText("Start")
+        self.btn_start_ga.setText("Başlat")
 
 
     def start_sa_thread(self):
@@ -377,7 +382,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
   
     def stop_sa_thread(self):
         print("stop_sa_thread")
-        self.btn_start_sa.setText("Start")
+        self.btn_start_sa.setText("Başlat")
 
 
     def start_hk_thread(self):
@@ -393,6 +398,9 @@ class MainWindow(Ui_MainWindow, QMainWindow):
     def progress_(self, population : PopulationGA):
         # time.sleep(1)
         print(population.best_route)
+        # Sayaç yönteme göre farklı şey sayar: GA'da nesil, BT'de sıcaklık adımı, Held-Karp'ta alt küme.
+        self.label_7.setText({ga_tsp.GA_TSP: "Nesil", sa_tsp.SA_TSP: "Sıcaklık adımı",
+                              hk_tsp.HK_TSP: "Alt küme"}.get(type(self.tsp), "Adım"))
         self.lbl_generation_value.setText(str(population.current_generation))
         kind = "karayolu" if self.tsp.data.distance_source.startswith("Karayolu") else "kuş uçuşu"
         self.lbl_distance_value.setText(f"{population.best_distance:.2f} km ({kind})")

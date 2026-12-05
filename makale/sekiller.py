@@ -1,4 +1,4 @@
-"""Makale şekilleri: akış şemaları, çalışma alanı ve optimum rota haritaları.
+"""Makale şekilleri: akış şemaları, çalışma alanı ve optimum rota haritaları, tüm (s, t) çiftlerinin dağılımı.
 
 Kullanım (proje kökünden):
     python makale/sekiller.py --cikti "../Ön Çalışma-2 şekiller"
@@ -95,9 +95,9 @@ def flowcharts():
     y = dict(start=15.4, init=14.2, sel=12.8, cross=11.4, dec1=9.95, mut=8.5, keep=7.1, dec2=5.65, best=4.2, end=3.0)
     node(a, x, y["start"], "Başla", "term", w)
     node(a, x, y["init"], "Başlangıç popülasyonu: P rastgele rota\n(her rotaya 2-opt, uzunluğa göre sırala)", w=w)
-    node(a, x, y["sel"], "Sıralamaya dayalı seçimle\n2C ebeveyn seç", w=w)
+    node(a, x, y["sel"], "Sıralamaya dayalı seçimle\n2λ ebeveyn seç", w=w)
     node(a, x, y["cross"], "Sıradaki ebeveyn çiftinden çaprazlama\nile çocuk rota üret, 2-opt uygula", w=w)
-    node(a, x, y["dec1"], "C çocuk\nüretildi mi?", "dec", 3.2, 1.15)
+    node(a, x, y["dec1"], "λ çocuk\nüretildi mi?", "dec", 3.2, 1.15)
     node(a, x, y["mut"], "$p_m$ olasılıkla rastgele bir rotaya\naraya ekleme mutasyonu (+2-opt)", w=w)
     node(a, x, y["keep"], "Popülasyonda olmayan rotaları ekle;\nen kısa P rotayı koru (elitizm)", w=w)
     node(a, x, y["dec2"], "G nesle\nulaşıldı mı?", "dec", 3.2, 1.15)
@@ -205,7 +205,7 @@ LABEL_OFFSETS = {  # (dx, dy) nokta cinsinden; harita okunurluğu için elle se�
     "K5": (-6, 5, "right"), "K11": (0, -9, "center"), "K12": (-7, 0, "right"), "K13": (-7, -2, "right"),
     "K15": (7, 0, "left"), "K16": (7, 0, "left"), "K17": (6, -6, "left"),
     "K6": (6, 3, "left"), "K7": (-7, -3, "right"), "K8": (7, -2, "left"), "K9": (-7, 3, "right"),
-    "K10": (7, 1, "left"), "K14": (-7, -2, "right"),
+    "K10": (7, 1, "left"), "K14": (7, -3, "left"),
 }
 CLUSTER = (34.088, 36.428, 34.200, 36.540)   # Kızkalesi-Narlıkuyu çevresi
 MAIN = (32.62, 35.90, 35.08, 37.42)
@@ -282,7 +282,61 @@ def map_figure(loc, name, route=None, order=None):
     ax.plot([xa, xb], [ya, ya], color=INK, lw=1.4, solid_capstyle="butt", zorder=6)
     ax.annotate("50 km", ((xa + xb) / 2, ya), xytext=(0, 3), textcoords="offset points", ha="center",
                 va="bottom", fontsize=6.5, color=INK, zorder=6)
+    # kuzey oku, ölçek çubuğunun altında
+    nx, ny0 = merc(32.80, 37.09, z); _, ny1 = merc(32.80, 37.17, z)
+    ax.annotate("", xy=(nx, ny1), xytext=(nx, ny0), zorder=6,
+                arrowprops=dict(arrowstyle="-|>,head_width=0.25,head_length=0.5", color=INK, lw=1.0))
+    ax.annotate("K", (nx, ny1), xytext=(0, 2), textcoords="offset points", ha="center", va="bottom",
+                fontsize=7, fontweight="bold", color=INK, zorder=6)
+    # büyütmede ölçek çubuğu (2 km), sol üst köşede
+    lat_i = 36.5285
+    lo_c = 34.0925; lo_d = lo_c + 2 / (111.32 * math.cos(math.radians(lat_i)))
+    xc, yc = merc(lo_c, lat_i, zi); xd, _ = merc(lo_d, lat_i, zi)
+    ins.plot([xc, xd], [yc, yc], color=INK, lw=1.4, solid_capstyle="butt", zorder=6)
+    ins.annotate("2 km", ((xc + xd) / 2, yc), xytext=(0, 3), textcoords="offset points", ha="center",
+                 va="bottom", fontsize=6.5, color=INK, zorder=6)
     save(fig, name)
+
+
+# ---------------------------------------------------------------- tüm başlangıç–bitiş çiftleri
+def tr(v, nd=2):
+    """Türkçe ondalık virgülü."""
+    return f"{v:.{nd}f}".replace(".", ",")
+
+
+def pairs_chart(path, start="K1", stop="K2"):
+    """272 (s, t) çiftinde kuş uçuşu optimumunun karayolundaki fazlalığının dağılımı (%1'lik dilimler)."""
+    with open(path, encoding="utf-8") as f:
+        ek = json.load(f)
+    gaps = np.array([r["gap_pct"] for r in ek["pairs"]])
+    ours = next(r["gap_pct"] for r in ek["pairs"] if r["s"] == start and r["t"] == stop)
+    med = float(np.median(gaps))
+    edges = np.arange(0, math.ceil(gaps.max()) + 1, 1.0)
+    counts, _ = np.histogram(gaps, bins=edges)
+
+    fig, ax = plt.subplots(figsize=(8.5 * CM, 5.6 * CM))
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.95, bottom=0.2)
+    ax.bar(edges[:-1], counts, width=1.0, align="edge", color=C1, edgecolor="white", linewidth=0.8, zorder=3)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.yaxis.grid(True, color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=2.5, color=AXIS)
+    ax.set_xlim(0, edges[-1])
+    ax.set_xticks(edges[::2] if len(edges) > 12 else edges)
+    ax.set_xlabel("Kuş uçuşu optimumunun karayolundaki fazlalığı (%)")
+    ax.set_ylabel("Başlangıç–bitiş çifti sayısı")
+    top = counts.max()
+    ax.set_ylim(0, top * 1.28)
+    ax.axvline(med, color=INK, lw=0.8, ls=(0, (4, 2)), zorder=4)
+    ax.text(med + 0.12, top * 1.22, f"medyan %{tr(med, 1)}", fontsize=6.5, color=INK, va="top", ha="left")
+    k = int(ours // 1)
+    ax.annotate(f"Alahan → Tarsus\n%{tr(ours, 1)}", (ours, counts[k] + 0.4), xytext=(ours - 2.9, top * 1.12),
+                textcoords="data", fontsize=6.5, color=INK, ha="left", va="top",
+                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=1, shrinkB=1))
+    ax.plot([ours], [counts[k] + 0.4], "v", ms=3.5, color=INK, zorder=5)
+    save(fig, "Sekil_5_tum_ciftler.png")
+    print(f"272 çift: medyan %{med:.2f}, Alahan→Tarsus %{ours:.2f}, en çok %{gaps.max():.2f}")
 
 
 def route_geometry(loc, order, server):
@@ -309,11 +363,13 @@ def route_geometry(loc, order, server):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Makale şekillerini (1, 2 ve 4) üretir.")
+    ap = argparse.ArgumentParser(description="Makale şekillerini (1, 2, 4 ve 5) üretir.")
     ap.add_argument("--cikti", default=OUT, help="Şekil klasörü")
     ap.add_argument("--karayolu", default=os.path.join(PROJECT, "Kitap1_karayolu.xlsx"))
     ap.add_argument("--istatistik", default=os.path.join(PROJECT, "istatistik_karayolu.xlsx"))
     ap.add_argument("--sunucu", default=osrm.DEFAULT_SERVER, help="OSRM sunucusu (rota geometrisi için)")
+    ap.add_argument("--ek-analizler", default=os.path.join(HERE, "ek_analizler.json"),
+                    help="makale/ek_analizler.py çıktısı (Şekil 5)")
     args = ap.parse_args()
     OUT = args.cikti
     os.makedirs(OUT, exist_ok=True)
@@ -325,3 +381,4 @@ if __name__ == "__main__":
     legs = pd.read_excel(args.istatistik, sheet_name="Güzergâh")
     order = list(legs.loc[legs["Yöntem"] == "Held-Karp (optimum)", "Kod"])
     map_figure(loc, "Sekil_4_optimum_rota.png", route=route_geometry(loc, order, args.sunucu), order=order)
+    pairs_chart(args.ek_analizler)
