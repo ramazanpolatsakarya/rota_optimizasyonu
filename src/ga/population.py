@@ -37,7 +37,8 @@ class PopulationGA():
         distance_matrix,
         mutation_percent,
         start,
-        stop
+        stop,
+        local_search=True
     ):
         self.pop_size = pop_size
         self.route_size = route_size
@@ -45,6 +46,7 @@ class PopulationGA():
         self.distance_matrix = distance_matrix
         self.mutation_percent = mutation_percent
         self.symmetric = bool(np.allclose(distance_matrix, np.transpose(distance_matrix)))
+        self.local_search = local_search  # False: 2-opt'suz GA
         self.start= start
         self.stop = stop
         # Sınıf düzeyindeki liste tüm çalıştırmalarca paylaşılıyordu; her çalıştırma boş listeyle başlar.
@@ -56,7 +58,7 @@ class PopulationGA():
         for _ in list(range(pop_size)):
             self.route_list.append(
                 RouteGA(distance_matrix=distance_matrix, route_size=route_size, start=start,stop=stop,
-                        symmetric=self.symmetric)
+                        symmetric=self.symmetric, local_search=self.local_search)
             )
 
         self.sort()
@@ -110,7 +112,7 @@ class PopulationGA():
             new_sequence = RouteGA.mutation(selected_route.sequence)
             new_route = RouteGA(
                 distance_matrix=self.distance_matrix, sequence=new_sequence, start = self.start, stop = self.stop,
-                symmetric=self.symmetric
+                symmetric=self.symmetric, local_search=self.local_search
             )
             if not self.contains(new_route):
                 self.route_list.append(new_route)

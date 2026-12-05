@@ -5,42 +5,70 @@
    "Koşu": 30,
    "En iyi (km)": 680.39,
    "Ortalama (km)": 680.39,
-   "Std. sapma (km)": 0,
+   "Std. sapma (km)": 0.0,
    "En kötü (km)": 680.39,
    "Medyan (km)": 680.39,
    "Optimuma ulaşma": "30/30",
-   "Ort. sapma (%)": 0,
-   "En kötü sapma (%)": 0,
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": 0.3,
-   "Ort. çalışma süresi (sn)": 0.518
+   "Ort. çalışma süresi (sn)": 0.534
   },
   {
    "Yöntem": "Benzetilmiş Tavlama",
    "Koşu": 30,
    "En iyi (km)": 680.39,
    "Ortalama (km)": 680.39,
-   "Std. sapma (km)": 0,
+   "Std. sapma (km)": 0.0,
    "En kötü (km)": 680.39,
    "Medyan (km)": 680.39,
    "Optimuma ulaşma": "30/30",
-   "Ort. sapma (%)": 0,
-   "En kötü sapma (%)": 0,
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": 940.9,
-   "Ort. çalışma süresi (sn)": 1.17
+   "Ort. çalışma süresi (sn)": 1.192
+  },
+  {
+   "Yöntem": "GA (2-opt'suz)",
+   "Koşu": 30,
+   "En iyi (km)": 710.91,
+   "Ortalama (km)": 784.83,
+   "Std. sapma (km)": 36.76,
+   "En kötü (km)": 881.03,
+   "Medyan (km)": 785.39,
+   "Optimuma ulaşma": "0/30",
+   "Ort. sapma (%)": 15.35,
+   "En kötü sapma (%)": 29.49,
+   "Ort. son iyileşme adımı": 336.6,
+   "Ort. çalışma süresi (sn)": 0.045
+  },
+  {
+   "Yöntem": "Çok başlangıçlı 2-opt",
+   "Koşu": 30,
+   "En iyi (km)": 680.39,
+   "Ortalama (km)": 680.39,
+   "Std. sapma (km)": 0.0,
+   "En kötü (km)": 680.39,
+   "Medyan (km)": 680.39,
+   "Optimuma ulaşma": "30/30",
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
+   "Ort. son iyileşme adımı": 8.1,
+   "Ort. çalışma süresi (sn)": 0.014
   },
   {
    "Yöntem": "Held-Karp (kesin)",
    "Koşu": 1,
    "En iyi (km)": 680.39,
    "Ortalama (km)": 680.39,
-   "Std. sapma (km)": 0,
+   "Std. sapma (km)": 0.0,
    "En kötü (km)": 680.39,
    "Medyan (km)": 680.39,
    "Optimuma ulaşma": "1/1",
-   "Ort. sapma (%)": 0,
-   "En kötü sapma (%)": 0,
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": "-",
-   "Ort. çalışma süresi (sn)": 0.189
+   "Ort. çalışma süresi (sn)": 0.18
   }
  ],
  "hk_legs": [
@@ -328,8 +356,29 @@
    "step_max": 1124,
    "step0": 0,
    "opt_routes": 2
+  },
+  "ga0": {
+   "hits": 0,
+   "runs": 30,
+   "step_mean": 336.6,
+   "step_min": 39,
+   "step_max": 498,
+   "step0": 0,
+   "opt_routes": 0
+  },
+  "ms": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 8.1,
+   "step_min": 1,
+   "step_max": 36,
+   "step0": 0,
+   "opt_routes": 2
   }
  },
+ "ms_passes": 2.93,
+ "ms_starts": 50,
+ "pairs_lt1": 21,
  "models": [
   {
    "Amaç": "Kuş uçuşu mesafe",
@@ -533,6 +582,25 @@
   "k1_out_minus_in": 24.25
  },
  "snap_max_m": 163,
+ "snap_m": {
+  "K1": 152.4,
+  "K2": 16.6,
+  "K3": 26.1,
+  "K4": 24.8,
+  "K5": 72.5,
+  "K6": 15.3,
+  "K7": 37.9,
+  "K8": 162.7,
+  "K9": 55.2,
+  "K10": 17.2,
+  "K11": 4.3,
+  "K12": 21.9,
+  "K13": 20.6,
+  "K14": 5.9,
+  "K15": 138.9,
+  "K16": 0.7,
+  "K17": 24.8
+ },
  "longest_leg": {
   "from": "K1",
   "to": "K11",
@@ -541,7 +609,7 @@
  },
  "air_exp": {
   "opt": 430.99,
-  "hk_sec": 0.205,
+  "hk_sec": 0.186,
   "ga_hits": "30/30",
   "ga_mean": 430.99,
   "ga": {
@@ -559,6 +627,24 @@
    "step_mean": 1330.9,
    "step_min": 1121,
    "step_max": 1483,
+   "step0": 0,
+   "opt_routes": 1
+  },
+  "ga0": {
+   "hits": 0,
+   "runs": 30,
+   "step_mean": 283.0,
+   "step_min": 43,
+   "step_max": 485,
+   "step0": 0,
+   "opt_routes": 0
+  },
+  "ms": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 1.0,
+   "step_min": 1,
+   "step_max": 1,
    "step0": 0,
    "opt_routes": 1
   }

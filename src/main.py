@@ -447,23 +447,27 @@ class MainWindow(Ui_MainWindow, QMainWindow):
 
 
     def save_results(self):
-        new_index = self.sort_by_route(self.tsp.population.best_route.sequence)
-
-        results_df = self.tsp.data.dataset.copy()
-
-        results_df.index = new_index
-        results_df.sort_index(inplace=True)
+        # Rota dizisi yalnızca ara noktaları (1 tabanlı) içerir; satırlar başlangıç, ara noktalar ve
+        # bitiş sırasıyla dizilir. Held-Karp rotası başlangıç/bitişi tutmadığı için arayüzdekiler kullanılır.
+        route = self.tsp.population.best_route
+        start = getattr(route, "start", None)
+        stop = getattr(route, "stop", None)
+        start = int(self.edtBaslangic.text()) if start is None else start
+        stop = int(self.edtBitis.text()) if stop is None else stop
+        path = [start] + [s - 1 for s in route.sequence] + [stop]
+        results_df = self.tsp.data.dataset.iloc[path].reset_index(drop=True)
+        results_df.insert(0, "Sıra", range(1, len(path) + 1))
 
         default_file = f"{default_dir}/best_route.xlsx"
         options = QFileDialog.Option(QFileDialog.Option.DontUseNativeDialog)
         # options = QFileDialog.Option()
         # options |= QFileDialog..DontUseNativeDialog
         fileName, _ = QFileDialog.getSaveFileName(
-            self, "Save File", default_file, "Excel File (*.xlsx)", options=options
+            self, "Rotayı Kaydet", default_file, "Excel dosyası (*.xlsx)", options=options
         )
         if fileName:
             results_df.to_excel(fileName, index=False)
-            show_alert("File saved.")
+            show_alert("Rota kaydedildi.")
 
     # Moves to center
     def center(self):
@@ -471,11 +475,6 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         cp = QGuiApplication.primaryScreen().availableGeometry().center()
         qr.moveCenter(cp)
         self.move(qr.topLeft())
-
-    def sort_by_route(self, sequence: list):
-        order_df = pd.DataFrame({"sequence": sequence})
-        order_df.sort_values("sequence", inplace=True)
-        return list(order_df.index)
 
 
 def show_alert(text):

@@ -58,6 +58,7 @@ def main():
 
     xl = pd.read_excel(args.istatistik, sheet_name=None)
     summ, runs, legs_all = xl["Özet"], xl["Koşular"], xl["Güzergâh"]
+    params = xl["Parametreler"].set_index("Parametre")
     summary = summ.to_dict("records")
     for r in summary:
         if r["Ort. son iyileşme adımı"] != "-":
@@ -126,7 +127,11 @@ def main():
         "mw_u": float(mw.statistic) if mw else None, "mw_p": float(mw.pvalue) if mw else None,
         "ga_mode_val": mode_val, "ga_mode_cnt": mode_cnt,
         "ga_closest": closest, "ga_closest_gap": round((closest - opt) / opt * 100, 2) if closest else None,
-        "found": {"ga": found(runs, "Genetik Algoritma"), "sa": found(runs, "Benzetilmiş Tavlama")},
+        "found": {"ga": found(runs, "Genetik Algoritma"), "sa": found(runs, "Benzetilmiş Tavlama"),
+                  "ga0": found(runs, "GA (2-opt'suz)"), "ms": found(runs, "Çok başlangıçlı 2-opt")},
+        "ms_passes": float(params.loc["Çok başlangıçlı 2-opt: başlangıç başına ort. 2-opt turu", "Değer"]),
+        "ms_starts": int(params.loc["Çok başlangıçlı 2-opt başlangıç sayısı", "Değer"]),
+        "pairs_lt1": sum(r["gap_pct"] < 1 for r in ek["pairs"]),
         "models": models,
         "air_route_extra_km": round(m_air["road"] - m_road["road"], 2),
         "air_route_extra_pct": round((m_air["road"] - m_road["road"]) / m_road["road"] * 100, 1),
@@ -148,11 +153,13 @@ def main():
                  "mean_wo_k1": round(float(sub[np.triu_indices(n - 1, 1)].mean()), 2),
                  "k1_out_minus_in": round(float(np.mean(D[0, 1:] - D[1:, 0])), 2)},
         "snap_max_m": round(float(snaps["Bağlanma uzaklığı (m)"].max())),
+        "snap_m": {k: round(float(v), 1) for k, v in zip(snaps["Kod"], snaps["Bağlanma uzaklığı (m)"])},
         "longest_leg": {"from": hk_legs[longest["Sıra"] - 1]["Kod"], "to": longest["Kod"],
                         "km": longest["Ara mesafe (km)"], "min": longest["Ara süre (dk)"]},
         "air_exp": {"opt": float(air_hk["En iyi (km)"]), "hk_sec": float(air_hk["Ort. çalışma süresi (sn)"]),
                     "ga_hits": air_ga["Optimuma ulaşma"], "ga_mean": float(air_ga["Ortalama (km)"]),
-                    "ga": found(air_runs, "Genetik Algoritma"), "sa": found(air_runs, "Benzetilmiş Tavlama")},
+                    "ga": found(air_runs, "Genetik Algoritma"), "sa": found(air_runs, "Benzetilmiş Tavlama"),
+                    "ga0": found(air_runs, "GA (2-opt'suz)"), "ms": found(air_runs, "Çok başlangıçlı 2-opt")},
         "ga_opt_routes": sorted(set(runs[(runs["Yöntem"] == "Genetik Algoritma")
                                          & (runs["Optimum"] == "Evet")]["Rota"])),
     }

@@ -13,7 +13,7 @@ Komutlar proje kökünden çalıştırılır.
 
    Çıktı `Kitap1_karayolu.xlsx`. OSRM verisi zamanla güncellendiği için matris bir kez üretilip saklanır.
 
-2. **Koşu istatistikleri** (karayolu ve karşılaştırma için kuş uçuşu):
+2. **Koşu istatistikleri** (karayolu ve karşılaştırma için kuş uçuşu). GA, BT ve Held-Karp'ın yanı sıra iki karşılaştırma yöntemi de çalışır: 2-opt'suz GA ve çok başlangıçlı 2-opt. Süre ölçümü için makinede başka yük olmamalıdır:
 
    ```
    python src/benchmark.py --veri Kitap1_karayolu.xlsx --cikti istatistik_karayolu.xlsx
@@ -48,6 +48,14 @@ Komutlar proje kökünden çalıştırılır.
    node makale/belge.js "../Ön Çalışma-2 şekiller" "../Ön Çalışma-2.docx"
    ```
 
+8. **Kaynakça dosyaları ve atıf denetimi** (belge üretildikten sonra):
+
+   ```
+   python makale/kaynakca.py --belge "../Ön Çalışma-2.docx"
+   ```
+
+   Bu adım `kaynaklar.bib`, `kaynaklar.ris` ve `atif_listesi.md` dosyalarını üretir. Metinde geçip kaynakçada olmayan ya da kaynakçada olup metinde geçmeyen kaynak varsa hata verir.
+
 Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasör git'e eklenmez.
 
 ## Dosyalar
@@ -62,6 +70,18 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 | `optimum_rota.json` | Optimum rotanın OSRM yol geometrisi. Ziyaret sırası değişince yeniden alınır |
 | `ekran_goruntusu.py` | Yazılım arayüzünün görüntüsü (Şekil 3) |
 | `belge.js` | Word belgesi (docx). Metin bu dosyada, sayılar `data.json`'dan gelir |
+| `kaynaklar.json` | Tüm kaynaklar; kaynakçanın tek kaynağı. Yeni kaynak buraya eklenir |
+| `kaynakca.js` | `kaynaklar.json`'u APA 7 (Türkçe) kaynakçaya çevirir; `belge.js` kullanır |
+| `kaynakca.py` | Mendeley dosyalarını ve atıf listesini üretir, atıfları denetler |
+| `kaynaklar.bib`, `kaynaklar.ris` | Mendeley'e aktarılacak kaynak dosyaları (üretilir) |
+| `atif_listesi.md` | Metindeki her atıfın bölümü, paragrafı ve kaynak anahtarı (üretilir) |
+
+## Mendeley ile çalışma
+
+1. **Kütüphaneye aktarma:** Mendeley Reference Manager'da `+ Add new` > `Import library` seçilir ve `kaynaklar.bib` (ya da `kaynaklar.ris`) yüklenir. Kaynakların ayrı bir koleksiyonda toplanması önerilir. Aktarımdan sonra Mendeley'in yinelenen kayıtlar uyarısına bakılmalıdır.
+2. **Kaynak eklemek ya da düzeltmek:** Mendeley'de değil `kaynaklar.json`'da yapılır. Ardından belge ve `kaynakca.py` yeniden çalıştırılır ve güncel dosya Mendeley'e tekrar aktarılır. Böylece belgedeki kaynakça ile Mendeley kütüphanesi aynı kalır.
+3. **Word'de canlı atıflar:** Metin son hâlini aldıktan sonra Word'de Mendeley Cite ile eklenir. Bunun için `atif_listesi.md`'deki sıra izlenir: her düz metin atıf silinir ve aynı kaynak Mendeley Cite'tan eklenir. En sonda Mendeley Cite ile kaynakça eklenir ve `belge.js`'in ürettiği düz kaynakça silinir.
+4. **Uyarı:** Mendeley atıfları eklendikten sonra belge `belge.js` ile yeniden üretilirse bu atıflar kaybolur. Bu yüzden metin ve sayılardaki değişiklikler bu adımdan önce bitirilmelidir.
 
 ## Gereksinimler
 
@@ -79,4 +99,5 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
   - Hiçbir (s, t) çiftinde kuş uçuşu ve karayolu optimumu aynı değil.
   - K1 duyarlılığında ziyaret sırası değişmiyor.
   - Alahan–Tarsus farkı dağılımın orta kesiminde.
+  - 2-opt'suz GA hiçbir koşuda, çok başlangıçlı 2-opt her koşuda optimuma ulaşıyor (karayolu ve kuş uçuşu).
 - Sarı vurgulu `[...]` alanlar yazarların dolduracağı yer tutuculardır. Köşeli parantezsiz sarı vurgulu metin (`<hl>`), yazarların onaylaması gereken taslaktır.

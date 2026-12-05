@@ -1,0 +1,539 @@
+TY  - BOOK
+AU  - Applegate, D. L.
+AU  - Bixby, R. E.
+AU  - Chvátal, V.
+AU  - Cook, W. J.
+TI  - The traveling salesman problem: A computational study
+PY  - 2006
+PB  - Princeton University Press
+ER  - 
+
+TY  - THES
+AU  - Aksakal, B.
+TI  - Bir firmanın zaman pencereli belirli talepli araç rotalama probleminin genetik algoritma kullanılarak çözülmesi
+PY  - 2014
+PB  - İstanbul Teknik Üniversitesi
+M3  - Yüksek lisans tezi
+ER  - 
+
+TY  - CPAPER
+AU  - Baker, J. E.
+TI  - Adaptive selection methods for genetic algorithms
+T2  - Proceedings of the First International Conference on Genetic Algorithms and Their Applications
+ED  - Grefenstette, J. J.
+PY  - 1985
+SP  - 101
+EP  - 111
+PB  - Lawrence Erlbaum Associates
+ER  - 
+
+TY  - JOUR
+AU  - Ballou, R. H.
+AU  - Rahardja, H.
+AU  - Sakai, N.
+TI  - Selected country circuity factors for road travel distance estimation
+T2  - Transportation Research Part A: Policy and Practice
+JO  - Transportation Research Part A: Policy and Practice
+PY  - 2002
+VL  - 36
+IS  - 9
+SP  - 843
+EP  - 848
+DO  - 10.1016/S0965-8564(01)00044-1
+ER  - 
+
+TY  - JOUR
+AU  - Bellman, R.
+TI  - Dynamic programming treatment of the travelling salesman problem
+T2  - Journal of the ACM
+JO  - Journal of the ACM
+PY  - 1962
+VL  - 9
+IS  - 1
+SP  - 61
+EP  - 63
+DO  - 10.1145/321105.321111
+ER  - 
+
+TY  - JOUR
+AU  - Boscoe, F. P.
+AU  - Henry, K. A.
+AU  - Zdeb, M. S.
+TI  - A nationwide comparison of driving distance versus straight-line distance to hospitals
+T2  - The Professional Geographer
+JO  - The Professional Geographer
+PY  - 2012
+VL  - 64
+IS  - 2
+SP  - 188
+EP  - 196
+DO  - 10.1080/00330124.2011.583586
+ER  - 
+
+TY  - JOUR
+AU  - Croes, G. A.
+TI  - A method for solving traveling-salesman problems
+T2  - Operations Research
+JO  - Operations Research
+PY  - 1958
+VL  - 6
+IS  - 6
+SP  - 791
+EP  - 812
+DO  - 10.1287/opre.6.6.791
+ER  - 
+
+TY  - JOUR
+AU  - Çavuş, V.
+AU  - Tuncer, A.
+TI  - İnsansız hava araçları için yapay arı kolonisi algoritması kullanarak rota planlama
+T2  - Karaelmas Fen ve Mühendislik Dergisi
+JO  - Karaelmas Fen ve Mühendislik Dergisi
+PY  - 2017
+VL  - 7
+IS  - 1
+SP  - 259
+EP  - 265
+ER  - 
+
+TY  - RPRT
+AU  - ÇEKÜL Vakfı,
+TI  - Çukurova kültürel rota sistemi: Mekansal planlama rehberi
+PY  - 2014
+PB  - Tarihi Kentler Birliği
+T3  - Kültür Öncelikli Bölgesel Yol Haritaları
+ER  - 
+
+TY  - JOUR
+AU  - Derrac, J.
+AU  - García, S.
+AU  - Molina, D.
+AU  - Herrera, F.
+TI  - A practical tutorial on the use of nonparametric statistical tests as a methodology for comparing evolutionary and swarm intelligence algorithms
+T2  - Swarm and Evolutionary Computation
+JO  - Swarm and Evolutionary Computation
+PY  - 2011
+VL  - 1
+IS  - 1
+SP  - 3
+EP  - 18
+DO  - 10.1016/j.swevo.2011.02.002
+ER  - 
+
+TY  - BOOK
+AU  - Garey, M. R.
+AU  - Johnson, D. S.
+TI  - Computers and intractability: A guide to the theory of NP-completeness
+PY  - 1979
+PB  - W. H. Freeman
+ER  - 
+
+TY  - JOUR
+AU  - Gavalas, D.
+AU  - Konstantopoulos, C.
+AU  - Mastakas, K.
+AU  - Pantziou, G.
+TI  - A survey on algorithmic approaches for solving tourist trip design problems
+T2  - Journal of Heuristics
+JO  - Journal of Heuristics
+PY  - 2014
+VL  - 20
+IS  - 3
+SP  - 291
+EP  - 328
+DO  - 10.1007/s10732-014-9242-5
+ER  - 
+
+TY  - BOOK
+AU  - Goldberg, D. E.
+TI  - Genetic algorithms in search, optimization, and machine learning
+PY  - 1989
+PB  - Addison-Wesley
+ER  - 
+
+TY  - CPAPER
+AU  - Gül, A.
+AU  - Akın, T.
+AU  - Pekgöz, M.
+TI  - Ekoturizm etkinlikleri rotası yaklaşımı; Isparta İslamköy örneği
+T2  - VIII. Ulusal IV. Uluslararası Doğu Akdeniz Turizm Sempozyumu (Kırsal Turizm) bildiriler kitabı
+ED  - Çetinsöz, B. C.
+PY  - 2019
+SP  - 854
+EP  - 866
+PB  - Mersin Üniversitesi Yayınları
+ER  - 
+
+TY  - JOUR
+AU  - Haklay, M.
+AU  - Weber, P.
+TI  - OpenStreetMap: User-generated street maps
+T2  - IEEE Pervasive Computing
+JO  - IEEE Pervasive Computing
+PY  - 2008
+VL  - 7
+IS  - 4
+SP  - 12
+EP  - 18
+DO  - 10.1109/MPRV.2008.80
+ER  - 
+
+TY  - JOUR
+AU  - Harris, C. R.
+AU  - Millman, K. J.
+AU  - van der Walt, S. J.
+AU  - Gommers, R.
+AU  - Virtanen, P.
+AU  - Cournapeau, D.
+AU  - Wieser, E.
+AU  - Taylor, J.
+AU  - Berg, S.
+AU  - Smith, N. J.
+AU  - Kern, R.
+AU  - Picus, M.
+AU  - Hoyer, S.
+AU  - van Kerkwijk, M. H.
+AU  - Brett, M.
+AU  - Haldane, A.
+AU  - del Río, J. F.
+AU  - Wiebe, M.
+AU  - Peterson, P.
+AU  - Gérard-Marchant, P.
+AU  - Sheppard, K.
+AU  - Reddy, T.
+AU  - Weckesser, W.
+AU  - Abbasi, H.
+AU  - Gohlke, C.
+AU  - Oliphant, T. E.
+TI  - Array programming with NumPy
+T2  - Nature
+JO  - Nature
+PY  - 2020
+VL  - 585
+IS  - 7825
+SP  - 357
+EP  - 362
+DO  - 10.1038/s41586-020-2649-2
+ER  - 
+
+TY  - JOUR
+AU  - Held, M.
+AU  - Karp, R. M.
+TI  - A dynamic programming approach to sequencing problems
+T2  - Journal of the Society for Industrial and Applied Mathematics
+JO  - Journal of the Society for Industrial and Applied Mathematics
+PY  - 1962
+VL  - 10
+IS  - 1
+SP  - 196
+EP  - 210
+DO  - 10.1137/0110015
+ER  - 
+
+TY  - BOOK
+AU  - Holland, J. H.
+TI  - Adaptation in natural and artificial systems
+PY  - 1975
+PB  - University of Michigan Press
+ER  - 
+
+TY  - THES
+AU  - Hudoud, K. M. K.
+TI  - Rota optimizasyonu için dinamik tahminleme ve planlamada en kısa yol algoritmalarının uygulanması
+PY  - 2021
+PB  - Kastamonu Üniversitesi
+M3  - Yüksek lisans tezi
+ER  - 
+
+TY  - JOUR
+AU  - Karagül, K.
+TI  - Gezgin satıcı problemi için yeni bir çözüm yaklaşımı: TPORT
+T2  - Dokuz Eylül Üniversitesi Mühendislik Fakültesi Fen ve Mühendislik Dergisi
+JO  - Dokuz Eylül Üniversitesi Mühendislik Fakültesi Fen ve Mühendislik Dergisi
+PY  - 2019
+VL  - 21
+IS  - 63
+SP  - 819
+EP  - 832
+DO  - 10.21205/deufmd.2019216312
+ER  - 
+
+TY  - JOUR
+AU  - Kirkpatrick, S.
+AU  - Gelatt, C. D.
+AU  - Vecchi, M. P.
+TI  - Optimization by simulated annealing
+T2  - Science
+JO  - Science
+PY  - 1983
+VL  - 220
+IS  - 4598
+SP  - 671
+EP  - 680
+DO  - 10.1126/science.220.4598.671
+ER  - 
+
+TY  - JOUR
+AU  - Kuzu, S.
+AU  - Önay, O.
+AU  - Şen, U.
+AU  - Tunçer, M.
+AU  - Yıldırım, B. F.
+AU  - Keskintürk, T.
+TI  - Gezgin satıcı problemlerinin metasezgiseller ile çözümü
+T2  - İstanbul Üniversitesi İşletme Fakültesi Dergisi
+JO  - İstanbul Üniversitesi İşletme Fakültesi Dergisi
+PY  - 2014
+VL  - 43
+IS  - 1
+SP  - 1
+EP  - 27
+ER  - 
+
+TY  - JOUR
+AU  - Larrañaga, P.
+AU  - Kuijpers, C. M. H.
+AU  - Murga, R. H.
+AU  - Inza, I.
+AU  - Dizdarevic, S.
+TI  - Genetic algorithms for the travelling salesman problem: A review of representations and operators
+T2  - Artificial Intelligence Review
+JO  - Artificial Intelligence Review
+PY  - 1999
+VL  - 13
+IS  - 2
+SP  - 129
+EP  - 170
+DO  - 10.1023/A:1006529012972
+ER  - 
+
+TY  - CPAPER
+AU  - Luxen, D.
+AU  - Vetter, C.
+TI  - Real-time routing with OpenStreetMap data
+T2  - Proceedings of the 19th ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems
+PY  - 2011
+SP  - 513
+EP  - 516
+PB  - ACM
+DO  - 10.1145/2093973.2094062
+ER  - 
+
+TY  - JOUR
+AU  - Metin, S.
+TI  - Benzetimli tavlama algoritması ile eksik veri tamamlama
+T2  - Fırat Üniversitesi Mühendislik Bilimleri Dergisi
+JO  - Fırat Üniversitesi Mühendislik Bilimleri Dergisi
+PY  - 2021
+VL  - 33
+IS  - 1
+SP  - 295
+EP  - 301
+DO  - 10.35234/fumbd.818935
+ER  - 
+
+TY  - JOUR
+AU  - Metropolis, N.
+AU  - Rosenbluth, A. W.
+AU  - Rosenbluth, M. N.
+AU  - Teller, A. H.
+AU  - Teller, E.
+TI  - Equation of state calculations by fast computing machines
+T2  - The Journal of Chemical Physics
+JO  - The Journal of Chemical Physics
+PY  - 1953
+VL  - 21
+IS  - 6
+SP  - 1087
+EP  - 1092
+DO  - 10.1063/1.1699114
+ER  - 
+
+TY  - JOUR
+AU  - Moritz, H.
+TI  - Geodetic Reference System 1980
+T2  - Journal of Geodesy
+JO  - Journal of Geodesy
+PY  - 2000
+VL  - 74
+IS  - 1
+SP  - 128
+EP  - 133
+DO  - 10.1007/s001900050278
+ER  - 
+
+TY  - RPRT
+AU  - Moscato, P.
+TI  - On evolution, search, optimization, genetic algorithms and martial arts: Towards memetic algorithms
+PY  - 1989
+PB  - Caltech Concurrent Computation Program, California Institute of Technology
+M1  - C3P Report 826
+ER  - 
+
+TY  - CPAPER
+AU  - Özkan, B.
+AU  - Cevre, U.
+AU  - Uğur, A.
+TI  - Melez bir eniyileme yöntemi ile rota planlama
+T2  - Akademik Bilişim 2008 bildiriler kitabı
+PY  - 2008
+PB  - Çanakkale Onsekiz Mart Üniversitesi
+UR  - https://ab.org.tr/ab08/kitap/Bildiriler/Ozkan_Cevre_Ugur_AB08.pdf
+ER  - 
+
+TY  - ELEC
+AU  - Project OSRM,
+TI  - OSRM API documentation
+UR  - https://project-osrm.org/docs/v5.24.0/api/
+Y2  - 2026-12-05
+ER  - 
+
+TY  - JOUR
+AU  - Pulat, M.
+AU  - Deveci Kocakoç, İ.
+TI  - Gezgin satıcı probleminin genetik algoritmalarla çözümünde başlangıç popülasyonun belirlenmesi
+T2  - Journal of Emerging Economies and Policy
+JO  - Journal of Emerging Economies and Policy
+PY  - 2017
+VL  - 2
+IS  - 1
+SP  - 95
+EP  - 123
+ER  - 
+
+TY  - JOUR
+AU  - Richards, G.
+TI  - Cultural tourism: A review of recent research and trends
+T2  - Journal of Hospitality and Tourism Management
+JO  - Journal of Hospitality and Tourism Management
+PY  - 2018
+VL  - 36
+SP  - 12
+EP  - 21
+DO  - 10.1016/j.jhtm.2018.03.005
+ER  - 
+
+TY  - CPAPER
+AU  - Sengoku, H.
+AU  - Yoshihara, I.
+TI  - A fast TSP solver using GA on JAVA
+T2  - Proceedings of the Third International Symposium on Artificial Life and Robotics (AROB III'98)
+PY  - 1998
+UR  - https://www.gcd.org/sengoku/docs/arob98.pdf
+N1  - sayfa aralığı doğrulanmalı
+ER  - 
+
+TY  - JOUR
+AU  - Souffriau, W.
+AU  - Vansteenwegen, P.
+AU  - Vertommen, J.
+AU  - Vanden Berghe, G.
+AU  - Van Oudheusden, D.
+TI  - A personalized tourist trip design algorithm for mobile tourist guides
+T2  - Applied Artificial Intelligence
+JO  - Applied Artificial Intelligence
+PY  - 2008
+VL  - 22
+IS  - 10
+SP  - 964
+EP  - 985
+DO  - 10.1080/08839510802379626
+ER  - 
+
+TY  - JOUR
+AU  - Söke, A.
+AU  - Bingül, Z.
+TI  - İki boyutlu giyotinsiz kesme problemlerinin benzetilmiş tavlama algoritması ile çözümlerinin incelenmesi
+T2  - Politeknik Dergisi
+JO  - Politeknik Dergisi
+PY  - 2005
+VL  - 8
+IS  - 1
+SP  - 25
+EP  - 35
+ER  - 
+
+TY  - JOUR
+AU  - Taşyürek, M.
+AU  - Erat, M.
+TI  - Karınca koloni ve genetik algoritma yöntemleri kullanarak en iyi sayaç okuma güzergâhının tespit edilmesi
+T2  - Dicle Üniversitesi Mühendislik Fakültesi Mühendislik Dergisi
+JO  - Dicle Üniversitesi Mühendislik Fakültesi Mühendislik Dergisi
+PY  - 2022
+VL  - 13
+IS  - 3
+SP  - 405
+EP  - 412
+DO  - 10.24012/dumf.1072010
+ER  - 
+
+TY  - ELEC
+AU  - UNESCO World Heritage Centre,
+TI  - Türkiye
+UR  - https://whc.unesco.org/en/statesparties/tr
+Y2  - 2026-12-04
+ER  - 
+
+TY  - JOUR
+AU  - Üstündağ, K.
+AU  - Özer, E.
+TI  - Kültürel mirasa katkı sağlayan kültür rotalarında yerelin katılımı ve sosyo-ekonomik kalkınması üzerine bir yaklaşım
+T2  - Planlama
+JO  - Planlama
+PY  - 2021
+VL  - 31
+IS  - 3
+SP  - 428
+EP  - 447
+DO  - 10.14744/planlama.2021.90277
+ER  - 
+
+TY  - JOUR
+AU  - Vansteenwegen, P.
+AU  - Souffriau, W.
+AU  - Van Oudheusden, D.
+TI  - The orienteering problem: A survey
+T2  - European Journal of Operational Research
+JO  - European Journal of Operational Research
+PY  - 2011
+VL  - 209
+IS  - 1
+SP  - 1
+EP  - 10
+DO  - 10.1016/j.ejor.2010.03.045
+ER  - 
+
+TY  - JOUR
+AU  - Vrandečić, D.
+AU  - Krötzsch, M.
+TI  - Wikidata: A free collaborative knowledgebase
+T2  - Communications of the ACM
+JO  - Communications of the ACM
+PY  - 2014
+VL  - 57
+IS  - 10
+SP  - 78
+EP  - 85
+DO  - 10.1145/2629489
+ER  - 
+
+TY  - THES
+AU  - Yılmaz, H.
+TI  - Rota analizi için üç boyutlu genetik algoritma yönteminin gerçek zamanlı problemlere uygulanması
+PY  - 2017
+PB  - Fırat Üniversitesi
+M3  - Yüksek lisans tezi
+ER  - 
+
+TY  - JOUR
+AU  - Yılmaz Yalçıner, A.
+TI  - Tavlama benzetimi temelli yaklaşım ile kapasite kısıtlı araç rotalama optimizasyonu: Karadeniz Bölgesi örneği
+T2  - Avrupa Bilim ve Teknoloji Dergisi
+JO  - Avrupa Bilim ve Teknoloji Dergisi
+PY  - 2021
+IS  - 22
+SP  - 239
+EP  - 248
+DO  - 10.31590/ejosat.851540
+ER  - 
+

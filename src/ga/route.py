@@ -5,13 +5,17 @@ class RouteGA():
     sequence = []
     total_distance = -1
     distance_matrix = None
+    local_search = True
 
-    def __init__(self, distance_matrix, route_size=None, start = 0,stop = 1, sequence=None, symmetric=True):
+    def __init__(self, distance_matrix, route_size=None, start = 0,stop = 1, sequence=None, symmetric=True,
+                 local_search=True):
         self.distance_matrix = distance_matrix
         self.start = start
         self.stop = stop
         # Asimetrik matriste (ör. karayolu) parça ters çevrilince iç kenarların yönü de değişir.
         self.symmetric = symmetric
+        # False: yeni rotalara 2-opt uygulanmaz (yerel aramanın katkısını ölçmek için)
+        self.local_search = local_search
 
         if route_size:
             self.create_random_sequence(route_size)
@@ -20,7 +24,8 @@ class RouteGA():
         else:
             exit
 
-        self.apply_2opt()
+        if self.local_search:
+            self.apply_2opt()
 
         self.total_distance = self.get_distance()
 
@@ -158,7 +163,7 @@ class RouteGA():
             cursor_forward += 1
 
         return RouteGA(distance_matrix=distance_matrix, sequence=new_sequence, start=start, stop=stop,
-                       symmetric=route1.symmetric)
+                       symmetric=route1.symmetric, local_search=route1.local_search)
 
     def mutation(sequence):
         size = len(sequence)
