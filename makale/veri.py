@@ -31,6 +31,8 @@ def parse_args():
     p.add_argument("--kusucusu", default=os.path.join(PROJECT, "Kitap1.xlsx"))
     p.add_argument("--istatistik", default=os.path.join(PROJECT, "istatistik_karayolu.xlsx"))
     p.add_argument("--istatistik-kusucusu", default=os.path.join(PROJECT, "istatistik_kusucusu.xlsx"))
+    p.add_argument("--ek-analizler", default=os.path.join(HERE, "ek_analizler.json"),
+                   help="makale/ek_analizler.py çıktısı (tüm (s, t) çiftleri, Held-Karp ölçeklenebilirliği)")
     p.add_argument("--cikti", default=os.path.join(HERE, "data.json"))
     return p.parse_args()
 
@@ -100,6 +102,20 @@ def main():
     air_hk = air_summ[air_summ["Yöntem"] == "Held-Karp (kesin)"].iloc[0]
 
     longest = max(hk_legs[1:], key=lambda r: r["Ara mesafe (km)"])
+
+    # Mesafe bakımından eşit uzunluktaki optimum rotalar (GA ve BT koşularında bulunanlar)
+    opt_orders = sorted(set(runs.loc[runs["Optimum"] == "Evet", "Rota"]))
+    # K1 duyarlılığı: Alahan kavşağındaki dönüş kısıtı olmasaydı (K1'den çıkışlar = K1'e varışlar)
+    D_k1 = np.array(D, dtype=float)
+    D_k1[0, :] = D[:, 0]
+    s_k1 = solve(D_k1)
+    k1_km = cost(D_k1, s_k1)
+    k1_sens = {"km": round(k1_km, 2), "diff_km": round(k1_km - opt, 2),
+               "diff_pct": round((k1_km - opt) / opt * 100, 1), "order": order(s_k1),
+               "same_as_opt": " → ".join(order(s_k1)) in opt_orders}
+
+    with open(args.ek_analizler, encoding="utf-8") as f:
+        ek = json.load(f)
     data = {
         "summary": summary,
         "hk_legs": hk_legs,
@@ -117,6 +133,14 @@ def main():
         "air_route_extra_min": round(m_air["time"] - m_road["time"], 1),
         "time_saving_min": round(m_road["time"] - m_time["time"], 1),
         "time_extra_km": round(m_time["road"] - m_road["road"], 2),
+        "time_saving_pct": round((m_road["time"] - m_time["time"]) / m_road["time"] * 100, 1),
+        "time_extra_pct": round((m_time["road"] - m_road["road"]) / m_road["road"] * 100, 2),
+        "air_underestimate_pct": round((1 - m_air["air"] / m_air["road"]) * 100, 1),
+        "opt_orders": opt_orders,
+        "k1_sens": k1_sens,
+        "pairs": ek["pairs_summary"],
+        "scaling": ek["scaling"],
+        "ek_tekrar": ek["tekrar"],
         "ratio": {"mean": round(float(ratio.mean()), 2), "median": round(float(np.median(ratio)), 2),
                   "min": round(float(ratio.min()), 2), "max": round(float(ratio.max()), 2)},
         "asym": {"mean": round(float(asym[iu].mean()), 2), "max": round(float(asym.max()), 2),
@@ -145,6 +169,8 @@ def main():
               f"(en az {v['step_min']}, en çok {v['step_max']}; ilk adımda {v['step0']}), farklı optimum rota {v['opt_routes']}")
     for m in models:
         print(f"{m['Amaç']:18s} kuş {m['air']:7.2f}  yol {m['road']:7.2f}  süre {m['time']:6.1f}")
+    print(f"K1 duyarlılığı: {k1_sens['km']} km ({k1_sens['diff_pct']}%), sıra optimumlardan biri: {k1_sens['same_as_opt']}")
+    print(f"Tüm çiftler: {ek['pairs_summary']}")
     print("Çıktı:", args.cikti)
 
 
