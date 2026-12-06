@@ -8,6 +8,8 @@ Kullanım (proje kökünden, belge üretildikten sonra):
   atif_listesi.md               Metindeki her atıfın bölümü, paragrafı ve kaynak anahtarı; atıflar Word'de
                                 Mendeley Cite ile eklenirken kullanılır.
 Denetim: metinde geçip kaynakçada olmayan ya da kaynakçada olup metinde geçmeyen kaynak varsa çıkış kodu 1.
+Numaralı biçimde ([1], [2–4]) numaralar belge.js'in yazdığı makale/cikti/atif_sirasi.json ile kaynaklara eşlenir;
+bu dosya denetlenen belgeyle birlikte üretilmiş olmalıdır (belge.js'i aynı çıktı yoluyla yeniden çalıştırın).
 """
 import argparse
 import json
@@ -52,7 +54,7 @@ def to_bib(r):
             f.append(("editor", bib_names(r["editors"])))
     if r.get("year") not in (None, "t.y."):
         f.append(("year", str(r["year"])))
-    for key, field in (("volume", "volume"), ("issue", "number"), ("publisher", "publisher")):
+    for key, field in (("volume", "volume"), ("issue", "number"), ("publisher", "publisher"), ("place", "address")):
         if r.get(key) and not (r["type"] == "report" and key == "publisher"):
             f.append((field, r[key]))
     if r.get("pages"):
@@ -108,6 +110,8 @@ def to_ris(r):
         lines += [("PB", r["institution"]), ("M3", r["degree"])]
     elif r.get("publisher"):
         lines.append(("PB", r["publisher"]))
+    if r.get("place"):
+        lines.append(("CY", r["place"]))
     if r.get("number"):
         lines.append(("M1", r["number"]))
     if r.get("series"):
@@ -136,7 +140,7 @@ def paragraphs(docx):
             continue
         if style is not None and style.get(W + "val", "").startswith("Heading"):
             section, k = text, 0
-            if text.startswith("Kaynaklar"):
+            if text.upper().startswith("KAYNAKLAR"):
                 break
             continue
         k += 1
@@ -181,11 +185,46 @@ def check(refs, paras):
     return hits, unknown, unused
 
 
-def write_list(path, refs, hits):
+BRACKET = re.compile(r"\[(\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)\]")
+
+
+def expand(group):
+    """'1, 3–5' → [1, 3, 4, 5]"""
+    nums = []
+    for part in group.split(","):
+        bounds = re.split(r"\s*[–-]\s*", part.strip())
+        nums += range(int(bounds[0]), int(bounds[-1]) + 1)
+    return nums
+
+
+def check_numbered(refs, paras, order):
+    """Numaralı atıfları atıf sırasıyla kaynaklara eşler; numaraya çevrilmemiş yazar–yıl atıflarını da yakalar."""
+    hits, unknown = [], []
+    for sec, k, text in paras:
+        ids = []
+        for m in BRACKET.finditer(text):
+            for n in expand(m.group(1)):
+                if 1 <= n <= len(order):
+                    if order[n - 1] not in ids:
+                        ids.append(order[n - 1])
+                else:
+                    unknown.append((sec, k, f"[{n}] atıf sırasında yok"))
+        if ids:
+            hits.append((sec, k, text, ids))
+    left, _, _ = check(refs, paras)
+    unknown += [(sec, k, f"numaraya çevrilmemiş atıf: {i}") for sec, k, _, ids in left for i in ids]
+    known = {r["id"] for r in refs}
+    unknown += [("Atıf sırası", 0, f"kaynaklar.json'da olmayan kaynak: {i}") for i in order if i not in known]
+    used = {i for *_, ids in hits for i in ids}
+    return hits, unknown, [r["id"] for r in refs if r["id"] not in used]
+
+
+def write_list(path, refs, hits, order=None):
     by_id = {r["id"]: r for r in refs}
     lines = ["# Atıf listesi", "",
              "Metindeki her atıfın yeri ve Mendeley'deki karşılığı. `makale/kaynakca.py` ile üretilir; elle düzenlemeyin.", "",
              "Word'de Mendeley Cite ile çalışırken her satırdaki düz metin atıfı silip aynı kaynağı Mendeley Cite'tan ekleyin. Kaynaklar paragraftaki geçiş sırasıyla verilmiştir. "
+             "Numaralı biçimde köşeli parantez içindeki numara belgedeki numaradır; Mendeley Cite'ta numaralı bir stil seçildiğinde numaralar yeniden verilir. "
              "Kaynak anahtarı, `kaynaklar.bib` dosyasındaki kaydın adıdır.", ""]
     section = None
     for sec, k, text, ids in hits:
@@ -193,7 +232,8 @@ def write_list(path, refs, hits):
             lines += ([""] if section else []) + [f"## {sec}", ""]
             section = sec
         start = " ".join(text.split()[:9])
-        cites = "; ".join(f"{by_id[i]['cite']} → `{i}`" for i in ids)
+        label = (lambda i: f"[{order.index(i) + 1}] {by_id[i]['cite']}") if order else (lambda i: by_id[i]['cite'])
+        cites = "; ".join(f"{label(i)} → `{i}`" for i in ids)
         lines.append(f"- ¶{k} — “{start} …”: {cites}")
     lines += ["", f"Toplam {len(hits)} paragrafta {sum(len(h[3]) for h in hits)} kaynak atfı; "
               f"{len({i for h in hits for i in h[3]})} farklı kaynak.", ""]
@@ -206,6 +246,8 @@ def main():
     ap.add_argument("--kaynaklar", default=os.path.join(HERE, "kaynaklar.json"))
     ap.add_argument("--belge", default=os.path.join(HERE, "cikti", "Ön Çalışma-2.docx"))
     ap.add_argument("--cikti", default=HERE, help="Çıktı klasörü")
+    ap.add_argument("--sira", default=os.path.join(HERE, "cikti", "atif_sirasi.json"),
+                    help="belge.js'in yazdığı atıf sırası; varsa atıflar numaralı biçimde denetlenir")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     refs = load(args.kaynaklar)
@@ -216,8 +258,18 @@ def main():
     with open(os.path.join(args.cikti, "kaynaklar.ris"), "w", encoding="utf-8", newline="") as f:
         f.write("".join(to_ris(r) for r in refs))
 
-    hits, unknown, unused = check(refs, paragraphs(args.belge))
-    write_list(os.path.join(args.cikti, "atif_listesi.md"), refs, hits)
+    paras = paragraphs(args.belge)
+    order = None
+    if os.path.exists(args.sira):
+        with open(args.sira, encoding="utf-8") as f:
+            sira = json.load(f)
+        same = os.path.normcase(os.path.abspath(sira["belge"])) == os.path.normcase(os.path.abspath(args.belge))
+        if not same:
+            print(f"Atıf sırası başka bir belgeye ait ({sira['belge']}); belge.js'i bu belge için yeniden çalıştırın.")
+            sys.exit(2)
+        order = sira["sira"]
+    hits, unknown, unused = check_numbered(refs, paras, order) if order else check(refs, paras)
+    write_list(os.path.join(args.cikti, "atif_listesi.md"), refs, hits, order)
     print(f"{len(refs)} kaynak → kaynaklar.bib, kaynaklar.ris; {len(hits)} paragrafta atıf → atif_listesi.md")
     if unused:
         print("Kaynakçada olup metinde atıflanmayan:", ", ".join(unused))
@@ -225,7 +277,7 @@ def main():
         print("Kaynakçada karşılığı bulunamayan olası atıflar:")
         for sec, k, part in unknown:
             print(f"  {sec} ¶{k}: {part}")
-    sys.exit(1 if unused else 0)
+    sys.exit(1 if unused or (order and unknown) else 0)
 
 
 if __name__ == "__main__":

@@ -60,4 +60,99 @@ function sorted(refs) {
     || String(a.year).localeCompare(String(b.year)));
 }
 
-module.exports = { load, render, sorted, authorList };
+// ---------------------------------------------------------------- Politeknik Dergisi (numaralı) biçimi
+// Yazım kurallarındaki örnek: Sözen A., Özbaş E., ... and Boran K., ''Başlık'', Dergi, 44: 73-80, (2014).
+function authorsPoliteknik(r) {
+  if (r.org) return r.org;
+  const names = r.authors.map(([family, initials]) => `${family} ${initials}`);
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+function renderPoliteknik(r) {
+  const parts = [authorsPoliteknik(r), `“${r.title}”`];
+  const ph = r.placeholder ? [`<ph>${r.placeholder}</ph>`] : [];
+  switch (r.type) {
+    case "article": {
+      const vol = r.volume ? `${r.volume}${r.issue ? `(${r.issue})` : ""}` : (r.issue || "");
+      parts.push(`<i>${r.container}</i>`, [vol, r.pages].filter(Boolean).join(": "));
+      break;
+    }
+    case "book":
+      parts.push(r.publisher, r.place);
+      break;
+    case "chapter":
+      parts.push(r.event || r.container, r.place, r.pages, ...ph);
+      break;
+    case "thesis":
+      parts.push(r.degree, [r.institution, r.institute].filter(Boolean).join(" "));
+      break;
+    case "report":
+      parts.push(r.number || r.series, r.publisher, r.place);
+      break;
+    case "webpage":
+      return `${parts.join(", ")}, ${r.url}, (Erişim tarihi: ${r.accessed}).`;
+    default:
+      throw new Error(`Bilinmeyen kaynak türü: ${r.type} (${r.id})`);
+  }
+  if (r.type !== "chapter") parts.push(...ph);
+  return `${parts.filter(Boolean).join(", ")}, (${r.year}).`;
+}
+
+// ---------------------------------------------------------------- yazar–yıl atıflarını numaralı [n] biçime çevirme
+// Metin yazar–yıl biçiminde yazılır (kaynaklar.json'daki "cite"); numaralar ilk geçiş sırasına göre verilir.
+//   parantez içi:  (Bellman, 1962; Held ve Karp, 1962) → [3, 4]   (ör. ...; ...) → [..]
+//                  (<i>…</i>, GSX; Sengoku ve Yoshihara, 1998) → (<i>…</i>, GSX) [7]
+//   anlatı:        Kuzu vd. (2014) → Kuzu vd. [5]
+function numberer(refs) {
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const keys = refs.map((r) => {
+    const i = r.cite.lastIndexOf(", ");
+    return { id: r.id, name: r.cite.slice(0, i), year: r.cite.slice(i + 2) };
+  });
+  const byCite = new Map(keys.map((k) => [`${k.name}, ${k.year}`, k.id]));
+  const narrative = keys.map((k) => ({ ...k, re: new RegExp(`${esc(k.name)}(['’][a-zçğıöşü]+)? \\(${esc(k.year)}\\)`, "g") }));
+  const order = [];
+  const num = (id) => { let i = order.indexOf(id); if (i < 0) { order.push(id); i = order.length - 1; } return i + 1; };
+  const fmt = (ns) => {
+    ns = [...new Set(ns)].sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < ns.length;) {
+      let j = i;
+      while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++;
+      out.push(j - i >= 2 ? `${ns[i]}–${ns[j]}` : ns.slice(i, j + 1).join(", "));
+      i = j + 1;
+    }
+    return `[${out.join(", ")}]`;
+  };
+  const strip = (p) => p.trim().replace(/^(ör\.|bkz\.)\s*/, "");
+
+  function convert(text) {
+    // 1) Numaralar metindeki geçiş sırasıyla verilir: önce tüm atıfların yerini topla.
+    const found = [];
+    for (const m of text.matchAll(/\(([^()]*)\)/g)) {
+      let off = m.index + 1;
+      for (const part of m[1].split(";")) {
+        const id = byCite.get(strip(part));
+        if (id) found.push({ at: off, id });
+        off += part.length + 1;
+      }
+    }
+    for (const k of narrative) for (const m of text.matchAll(k.re)) found.push({ at: m.index, id: k.id });
+    found.sort((a, b) => a.at - b.at).forEach((f) => num(f.id));
+    // 2) Değiştir.
+    text = text.replace(/\(([^()]*)\)/g, (whole, inner) => {
+      const ids = [], rest = [];
+      for (const part of inner.split(";")) {
+        const id = byCite.get(strip(part));
+        if (id) ids.push(id); else rest.push(part.trim());
+      }
+      if (!ids.length) return whole;
+      return (rest.length ? `(${rest.join("; ")}) ` : "") + fmt(ids.map(num));
+    });
+    for (const k of narrative) text = text.replace(k.re, (m, suf) => `${k.name}${suf || ""} [${num(k.id)}]`);
+    return text;
+  }
+  return { convert, order };
+}
+
+module.exports = { load, render, sorted, authorList, renderPoliteknik, numberer };

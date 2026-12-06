@@ -6,6 +6,7 @@ AU  - Cook, W. J.
 TI  - The traveling salesman problem: A computational study
 PY  - 2006
 PB  - Princeton University Press
+CY  - Princeton
 ER  - 
 
 TY  - THES
@@ -25,6 +26,7 @@ PY  - 1985
 SP  - 101
 EP  - 111
 PB  - Lawrence Erlbaum Associates
+CY  - Pittsburgh
 ER  - 
 
 TY  - JOUR
@@ -126,6 +128,7 @@ AU  - Johnson, D. S.
 TI  - Computers and intractability: A guide to the theory of NP-completeness
 PY  - 1979
 PB  - W. H. Freeman
+CY  - San Francisco
 ER  - 
 
 TY  - JOUR
@@ -149,6 +152,7 @@ AU  - Goldberg, D. E.
 TI  - Genetic algorithms in search, optimization, and machine learning
 PY  - 1989
 PB  - Addison-Wesley
+CY  - Reading, MA
 ER  - 
 
 TY  - CPAPER
@@ -162,6 +166,7 @@ PY  - 2019
 SP  - 854
 EP  - 866
 PB  - Mersin Üniversitesi Yayınları
+CY  - Anamur, Mersin
 ER  - 
 
 TY  - JOUR
@@ -235,6 +240,7 @@ AU  - Holland, J. H.
 TI  - Adaptation in natural and artificial systems
 PY  - 1975
 PB  - University of Michigan Press
+CY  - Ann Arbor
 ER  - 
 
 TY  - THES
@@ -316,6 +322,7 @@ PY  - 2011
 SP  - 513
 EP  - 516
 PB  - ACM
+CY  - Chicago
 DO  - 10.1145/2093973.2094062
 ER  - 
 
@@ -367,6 +374,7 @@ AU  - Moscato, P.
 TI  - On evolution, search, optimization, genetic algorithms and martial arts: Towards memetic algorithms
 PY  - 1989
 PB  - Caltech Concurrent Computation Program, California Institute of Technology
+CY  - Pasadena
 M1  - C3P Report 826
 ER  - 
 
@@ -378,6 +386,7 @@ TI  - Melez bir eniyileme yöntemi ile rota planlama
 T2  - Akademik Bilişim 2008 bildiriler kitabı
 PY  - 2008
 PB  - Çanakkale Onsekiz Mart Üniversitesi
+CY  - Çanakkale
 UR  - https://ab.org.tr/ab08/kitap/Bildiriler/Ozkan_Cevre_Ugur_AB08.pdf
 ER  - 
 
