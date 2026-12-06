@@ -12,7 +12,8 @@
    "Ort. sapma (%)": 0.0,
    "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": 0.3,
-   "Ort. çalışma süresi (sn)": 0.534
+   "Ort. çalışma süresi (sn)": 0.582,
+   "Ort. değerlendirme": 535788
   },
   {
    "Yöntem": "Benzetilmiş Tavlama",
@@ -26,7 +27,8 @@
    "Ort. sapma (%)": 0.0,
    "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": 940.9,
-   "Ort. çalışma süresi (sn)": 1.192
+   "Ort. çalışma süresi (sn)": 1.336,
+   "Ort. değerlendirme": 367501
   },
   {
    "Yöntem": "GA (2-opt'suz)",
@@ -40,7 +42,8 @@
    "Ort. sapma (%)": 15.35,
    "En kötü sapma (%)": 29.49,
    "Ort. son iyileşme adımı": 336.6,
-   "Ort. çalışma süresi (sn)": 0.045
+   "Ort. çalışma süresi (sn)": 0.06,
+   "Ort. değerlendirme": 5055
   },
   {
    "Yöntem": "Çok başlangıçlı 2-opt",
@@ -54,7 +57,38 @@
    "Ort. sapma (%)": 0.0,
    "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": 8.1,
-   "Ort. çalışma süresi (sn)": 0.014
+   "Ort. çalışma süresi (sn)": 0.015,
+   "Ort. değerlendirme": 15426
+  },
+  {
+   "Yöntem": "GA (2-opt'suz, eşit bütçe)",
+   "Koşu": 30,
+   "En iyi (km)": 680.39,
+   "Ortalama (km)": 684.17,
+   "Std. sapma (km)": 8.13,
+   "En kötü (km)": 714.17,
+   "Medyan (km)": 680.58,
+   "Optimuma ulaşma": "14/30",
+   "Ort. sapma (%)": 0.56,
+   "En kötü sapma (%)": 4.96,
+   "Ort. son iyileşme adımı": 34725.3,
+   "Ort. çalışma süresi (sn)": 6.345,
+   "Ort. değerlendirme": 535826
+  },
+  {
+   "Yöntem": "GA (2-opt'suz, eşit bütçe, p_m = 1)",
+   "Koşu": 30,
+   "En iyi (km)": 680.39,
+   "Ortalama (km)": 680.39,
+   "Std. sapma (km)": 0.0,
+   "En kötü (km)": 680.39,
+   "Medyan (km)": 680.39,
+   "Optimuma ulaşma": "30/30",
+   "Ort. sapma (%)": 0.0,
+   "En kötü sapma (%)": 0.0,
+   "Ort. son iyileşme adımı": 1826.7,
+   "Ort. çalışma süresi (sn)": 6.156,
+   "Ort. değerlendirme": 535827
   },
   {
    "Yöntem": "Held-Karp (kesin)",
@@ -68,7 +102,8 @@
    "Ort. sapma (%)": 0.0,
    "En kötü sapma (%)": 0.0,
    "Ort. son iyileşme adımı": "-",
-   "Ort. çalışma süresi (sn)": 0.18
+   "Ort. çalışma süresi (sn)": 0.18,
+   "Ort. değerlendirme": "-"
   }
  ],
  "hk_legs": [
@@ -374,7 +409,31 @@
    "step_max": 36,
    "step0": 0,
    "opt_routes": 2
+  },
+  "ga0eq": {
+   "hits": 14,
+   "runs": 30,
+   "step_mean": 34725.3,
+   "step_min": 11375,
+   "step_max": 52778,
+   "step0": 0,
+   "opt_routes": 2
+  },
+  "ga0eq1": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 1826.7,
+   "step_min": 568,
+   "step_max": 6661,
+   "step0": 0,
+   "opt_routes": 2
   }
+ },
+ "eq_budget": {
+  "budget": 535830,
+  "moves": 105,
+  "gens": 53524,
+  "gens1": 48707
  },
  "ms_passes": 2.93,
  "ms_starts": 50,
@@ -456,6 +515,31 @@
    ]
   }
  ],
+ "nn": {
+  "km": 1012.05,
+  "min": 913.5,
+  "order": [
+   "K1",
+   "K4",
+   "K17",
+   "K14",
+   "K7",
+   "K8",
+   "K10",
+   "K6",
+   "K9",
+   "K12",
+   "K15",
+   "K5",
+   "K16",
+   "K11",
+   "K3",
+   "K13",
+   "K2"
+  ],
+  "over_opt_km": 331.66,
+  "over_opt_pct": 48.7
+ },
  "air_route_extra_km": 26.77,
  "air_route_extra_pct": 3.9,
  "air_route_extra_min": 6.9,
@@ -879,7 +963,7 @@
  },
  "air_exp": {
   "opt": 430.99,
-  "hk_sec": 0.186,
+  "hk_sec": 0.19,
   "ga_hits": "30/30",
   "ga_mean": 430.99,
   "ga": {
@@ -915,6 +999,24 @@
    "step_mean": 1.0,
    "step_min": 1,
    "step_max": 1,
+   "step0": 0,
+   "opt_routes": 1
+  },
+  "ga0eq": {
+   "hits": 6,
+   "runs": 30,
+   "step_mean": 40612.9,
+   "step_min": 13300,
+   "step_max": 53502,
+   "step0": 0,
+   "opt_routes": 1
+  },
+  "ga0eq1": {
+   "hits": 30,
+   "runs": 30,
+   "step_mean": 2453.1,
+   "step_min": 1162,
+   "step_max": 4910,
    "step0": 0,
    "opt_routes": 1
   }

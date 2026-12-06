@@ -94,6 +94,15 @@ def main():
                        "time": round(cost(T, s), 1), "order": order(s)})
     m_air, m_road, m_time = models
 
+    # En yakın komşu sezgiseli (karşılaştırma ölçütü): K1'den başlayıp her adımda karayolu mesafesine göre
+    # en yakın ziyaret edilmemiş ara noktaya gider, en sonda K2'de biter.
+    left, cur, nn_seq = set(range(2, n)), 0, []
+    while left:
+        nxt = min(left, key=lambda j: (D[cur][j], j))
+        nn_seq.append(nxt + 1)
+        left.remove(nxt)
+        cur = nxt
+
     iu = np.triu_indices(n, 1)
     ratio = ((D + D.T) / 2)[iu] / A[iu]
     asym = np.abs(D - D.T)
@@ -136,11 +145,20 @@ def main():
         "ga_mode_val": mode_val, "ga_mode_cnt": mode_cnt,
         "ga_closest": closest, "ga_closest_gap": round((closest - opt) / opt * 100, 2) if closest else None,
         "found": {"ga": found(runs, "Genetik Algoritma"), "sa": found(runs, "Benzetilmiş Tavlama"),
-                  "ga0": found(runs, "GA (2-opt'suz)"), "ms": found(runs, "Çok başlangıçlı 2-opt")},
+                  "ga0": found(runs, "GA (2-opt'suz)"), "ms": found(runs, "Çok başlangıçlı 2-opt"),
+                  "ga0eq": found(runs, "GA (2-opt'suz, eşit bütçe)"), "ga0eq1": found(runs, "GA (2-opt'suz, eşit bütçe, p_m = 1)")},
+        # Eşit bütçe: 2-opt'lu GA'nın beklenen aday çözüm sayısı ve 2-opt'suz GA'nın buna karşılık gelen nesil sayıları
+        "eq_budget": {"budget": int(params.loc["Eşit bütçe: 2-opt'lu GA'nın beklenen değerlendirme sayısı", "Değer"]),
+                      "moves": int(params.loc["2-opt turu başına denenen hamle", "Değer"]),
+                      "gens": int(params.loc["GA (2-opt'suz, eşit bütçe): nesil sayısı", "Değer"]),
+                      "gens1": int(params.loc["GA (2-opt'suz, eşit bütçe, p_m = 1): nesil sayısı", "Değer"])},
         "ms_passes": float(params.loc["Çok başlangıçlı 2-opt: başlangıç başına ort. 2-opt turu", "Değer"]),
         "ms_starts": int(params.loc["Çok başlangıçlı 2-opt başlangıç sayısı", "Değer"]),
         "pairs_lt1": sum(r["gap_pct"] < 1 for r in ek["pairs"]),
         "models": models,
+        "nn": {"km": round(cost(D, nn_seq), 2), "min": round(cost(T, nn_seq), 1), "order": order(nn_seq),
+               "over_opt_km": round(cost(D, nn_seq) - opt, 2),
+               "over_opt_pct": round((cost(D, nn_seq) - opt) / opt * 100, 1)},
         "air_route_extra_km": round(m_air["road"] - m_road["road"], 2),
         "air_route_extra_pct": round((m_air["road"] - m_road["road"]) / m_road["road"] * 100, 1),
         "air_route_extra_min": round(m_air["time"] - m_road["time"], 1),
@@ -169,7 +187,8 @@ def main():
         "air_exp": {"opt": float(air_hk["En iyi (km)"]), "hk_sec": float(air_hk["Ort. çalışma süresi (sn)"]),
                     "ga_hits": air_ga["Optimuma ulaşma"], "ga_mean": float(air_ga["Ortalama (km)"]),
                     "ga": found(air_runs, "Genetik Algoritma"), "sa": found(air_runs, "Benzetilmiş Tavlama"),
-                    "ga0": found(air_runs, "GA (2-opt'suz)"), "ms": found(air_runs, "Çok başlangıçlı 2-opt")},
+                    "ga0": found(air_runs, "GA (2-opt'suz)"), "ms": found(air_runs, "Çok başlangıçlı 2-opt"),
+                    "ga0eq": found(air_runs, "GA (2-opt'suz, eşit bütçe)"), "ga0eq1": found(air_runs, "GA (2-opt'suz, eşit bütçe, p_m = 1)")},
         "ga_opt_routes": sorted(set(runs[(runs["Yöntem"] == "Genetik Algoritma")
                                          & (runs["Optimum"] == "Evet")]["Rota"])),
     }

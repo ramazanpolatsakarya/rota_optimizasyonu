@@ -78,7 +78,7 @@ class BaseTSP(QObject):
             if self.road_route:
                 leg = self.road_route["legs"][j]
                 points = leg["geometry"]
-                tip = f"{j + 1}. {a} → {b}: {leg['distance_km']:.2f} km, {leg['duration_min']:.0f} dk"
+                tip = f"{j + 1}. {a} → {b}: {leg['distance_km']:.2f} km, {leg['duration_min']:.0f} min"
             else:
                 points = [latlon[j], latlon[j + 1]]
                 tip = f"{j + 1}. {a} → {b} (düz çizgi)"
@@ -101,7 +101,7 @@ class BaseTSP(QObject):
 
         if self.road_route:
             total = (f"Karayolu: {self.road_route['distance_km']:.2f} km, "
-                     f"{self.road_route['duration_min']:.0f} dk (OSRM)")
+                     f"{self.road_route['duration_min']:.0f} min (OSRM)")
         else:
             total = "Karayolu geometrisi alınamadı; noktalar düz çizgiyle birleştirildi."
         m.get_root().html.add_child(folium.Element(

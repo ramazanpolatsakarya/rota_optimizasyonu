@@ -408,7 +408,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.draw_route(population.best_route.sequence)
         road = self.tsp.road_route
         self.lbl_road_value.setText(
-            f"{road['distance_km']:.2f} km, {road['duration_min']:.0f} dk" if road else "alınamadı (bağlantı yok)")
+            f"{road['distance_km']:.2f} km, {road['duration_min']:.0f} min" if road else "alınamadı (bağlantı yok)")
         self.closeThreat(self.worker_thread)
    
 

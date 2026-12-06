@@ -13,6 +13,8 @@ import time
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ.setdefault("QT_QPA_FONTDIR", "C:/Windows/Fonts")
 os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--no-sandbox --disable-gpu"
+# Görüntü iki kat piksel yoğunluğuyla alınır (2560×1440): 16 cm genişlikte yaklaşık 400 dpi
+os.environ["QT_SCALE_FACTOR"] = "2"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)

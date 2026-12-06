@@ -6,8 +6,12 @@ Belge Politeknik Dergisi yazım kurallarına göre hazırlanır:
 - 200 kelimeyi aşmayan Türkçe ve İngilizce öz, 5 anahtar kelime,
 - İngilizcesi parantez içinde başlıklar ve çizelge/şekil başlıkları,
 - numaralı atıflar [1],
-- Times New Roman 12 punto,
-- derginin beyan başlıkları.
+- Times New Roman 12 punto: öz, altyazılar, kaynakça ve yazar bilgileri dahil. Çizelge içi 10 punto; derginin kuralında çizelge içi punto belirtilmemiştir ve 12 puntoyla belge 20 sayfa sınırını aşar. Özet Sayfası, derginin şablonundaki gibi 10 punto italiktir.
+- şekil altyazısı şeklin altında, çizelge altyazısı çizelgenin üstünde; kaynakçada italik yok (derginin örneği ve yayımlanmış makaleleri gibi),
+- derginin beyan başlıkları,
+- en fazla 20 sayfa; `belge.js` sayfa sayısını denetlemez, Word'de bakılmalıdır.
+
+Şekiller belgedeki basılı genişlikleriyle çizilir (tam genişlik 16 cm, Şekil 5 9 cm) ve yazıları Times New Roman'dır; böylece şekil içindeki yazılar basılı sayfada çoğunlukla 8–9 puntodur (en küçükleri harita işaretlerindeki 6,5 puntoluk sıra numaraları ve 7 puntoluk altlık notu). Çizelge ve şekiller ilk anıldıkları yerin yakınına, sayfa sonlarında büyük boşluk bırakmayacak sırayla yerleştirilmiştir; 12 satırdan uzun çizelgeler sayfa arasında bölünebilir ve başlık satırı yinelenir.
 Komutlar proje kökünden çalıştırılır.
 
 ## Adımlar
@@ -20,7 +24,7 @@ Komutlar proje kökünden çalıştırılır.
 
    Çıktı `Kitap1_karayolu.xlsx`. OSRM verisi zamanla güncellendiği için matris bir kez üretilip saklanır.
 
-2. **Koşu istatistikleri** (karayolu ve karşılaştırma için kuş uçuşu). GA, BT ve Held-Karp'ın yanı sıra iki karşılaştırma yöntemi de çalışır: 2-opt'suz GA ve çok başlangıçlı 2-opt. Süre ölçümü için makinede başka yük olmamalıdır:
+2. **Koşu istatistikleri** (karayolu ve karşılaştırma için kuş uçuşu). GA, BT ve Held-Karp'ın yanı sıra karşılaştırma yöntemleri de çalışır: 2-opt'suz GA (GA ile aynı 500 nesil), eşit bütçeli 2-opt'suz GA (2-opt'lu GA kadar aday çözüm değerlendirecek nesil sayısıyla; mutasyon olasılığı 0,01 ve 1) ve çok başlangıçlı 2-opt. Bütçe, değerlendirilen aday çözüm sayısıdır: oluşturulan her rota ve 2-opt'un denediği her hamle bir aday sayılır. Eşit bütçeli koşular her biri birkaç saniye sürdüğünden bir dosya yaklaşık 7 dakika sürer (`--esit-butce-atla` ile atlanabilir, ama makale bu sonuçları kullanır). Süre ölçümü için makinede başka yük olmamalıdır:
 
    ```
    python src/benchmark.py --veri Kitap1_karayolu.xlsx --cikti istatistik_karayolu.xlsx
@@ -53,7 +57,7 @@ Komutlar proje kökünden çalıştırılır.
    python makale/sekiller.py --cikti "../Ön Çalışma-2 şekiller"
    ```
 
-6. **Şekil 3**: Ekran görüntüsü uygulama ekransız çalıştırılarak alınır ve internet bağlantısı gerektirir.
+6. **Şekil 3**: Ekran görüntüsü uygulama ekransız çalıştırılarak, iki kat piksel yoğunluğuyla (2560×1440) alınır ve internet bağlantısı gerektirir.
 
    ```
    python makale/ekran_goruntusu.py --cikti "../Ön Çalışma-2 şekiller/Sekil_3_yazilim_arayuzu.png"
@@ -106,7 +110,7 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 
 - **Python paketleri:** pandas, numpy, scipy, matplotlib, pillow, openpyxl. Şekil 3 için ayrıca PyQt6, PyQt6-WebEngine ve folium.
 - **Node.js:** docx ve jszip, `package.json`'daki sürümlerle.
-- **Yazı tipleri:** Şekillerde Arial, belgede Times New Roman.
+- **Yazı tipleri:** Belgede ve şekillerde Times New Roman (Şekil 3 yazılımın kendi arayüz yazı tipini gösterir).
 - **Harita altlığı:** © OpenStreetMap katkıcıları. Karolar `makale/.onbellek/` klasöründe saklanır.
 
 ## Notlar
@@ -118,7 +122,8 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
   - Hiçbir (s, t) çiftinde kuş uçuşu ve karayolu optimumu aynı değil.
   - K1 duyarlılığında ziyaret sırası değişmiyor.
   - Alahan–Tarsus farkı dağılımın orta kesiminde.
-  - 2-opt'suz GA hiçbir koşuda, çok başlangıçlı 2-opt her koşuda optimuma ulaşıyor (karayolu ve kuş uçuşu).
+  - 2-opt'suz GA aynı nesil sayısında hiçbir koşuda, eşit bütçe ve mutasyon olasılığı 1 ile her koşuda; çok başlangıçlı 2-opt her koşuda optimuma ulaşıyor (karayolu ve kuş uçuşu).
+  - 2-opt'suz GA'nın bütçesi 2-opt'lu GA'nınkinin yaklaşık yüzde biri; çok başlangıçlı 2-opt'unki %10'undan az.
   - K17 temsil noktası iki gözlem kulesine taşındığında mesafe ve süre optimumlarının ziyaret sırası değişmiyor.
   - Bugünkü OSRM verisiyle mesafe optimumunun sırası ve süre optimumunun değeri aynı kalıyor; değişen etaplar yalnızca kısalmış.
 - Sarı vurgulu `[...]` alanlar yazarların dolduracağı yer tutuculardır. Köşeli parantezsiz sarı vurgulu metin (`<hl>`), yazarların onaylaması gereken taslaktır.
