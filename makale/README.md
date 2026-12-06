@@ -1,6 +1,13 @@
 # Makale: veri, şekiller ve belge
 
 Bu klasör, makaledeki sayıları, şekilleri ve Word belgesini ("Ön Çalışma-2.docx") depodaki verilerden yeniden üretir.
+Belge Politeknik Dergisi yazım kurallarına göre hazırlanır:
+- ilk sayfada Özet Sayfası,
+- 200 kelimeyi aşmayan Türkçe ve İngilizce öz, 5 anahtar kelime,
+- İngilizcesi parantez içinde başlıklar ve çizelge/şekil başlıkları,
+- numaralı atıflar [1],
+- Times New Roman 12 punto,
+- derginin beyan başlıkları.
 Komutlar proje kökünden çalıştırılır.
 
 ## Adımlar
@@ -26,7 +33,7 @@ Komutlar proje kökünden çalıştırılır.
    python makale/ek_analizler.py
    ```
 
-   Çıktı `makale/ek_analizler.json`. İçinde iki analiz var: 17 alanın tüm 272 başlangıç–bitiş çifti için kuş uçuşu ve karayolu optimumlarının karşılaştırması (Bölüm 3.3, Şekil 5) ve Held-Karp ölçeklenebilirliği (Tablo 6).
+   Çıktı `makale/ek_analizler.json`. İçinde iki analiz var: 17 alanın tüm 272 başlangıç–bitiş çifti için kuş uçuşu ve karayolu optimumlarının karşılaştırması (Bölüm 3.3, Şekil 5) ve Held-Karp ölçeklenebilirliği (Çizelge 6).
 
 4. **Metindeki sayılar**: `python makale/veri.py` dosyası `makale/data.json`'ı üretir. Bu dosya `ek_analizler.json`'ın özetini de içerir. Ayrıca koşu özeti, yöntemlerin optimuma ulaşma sayıları ve optimumu buldukları adım, optimum güzergâh, rota karşılaştırmaları, K1 dönüş kısıtı duyarlılığı, asimetri ve dolambaç oranları bulunur. GA ve BT sonuçları birbirinden farklıysa Mann–Whitney testi de hesaplanır.
 
@@ -54,7 +61,7 @@ Komutlar proje kökünden çalıştırılır.
    python makale/kaynakca.py --belge "../Ön Çalışma-2.docx"
    ```
 
-   Bu adım `kaynaklar.bib`, `kaynaklar.ris` ve `atif_listesi.md` dosyalarını üretir. Metinde geçip kaynakçada olmayan ya da kaynakçada olup metinde geçmeyen kaynak varsa hata verir.
+   Bu adım `kaynaklar.bib`, `kaynaklar.ris` ve `atif_listesi.md` dosyalarını üretir. Numaralı atıflar, `belge.js`'in yazdığı `makale/cikti/atif_sirasi.json` ile kaynaklara eşlenir. Bu dosya en son üretilen belgeye aittir; denetlenecek belge `belge.js` ile aynı çıktı yoluna yeniden üretilmiş olmalıdır. Metinde geçip kaynakçada olmayan ya da kaynakçada olup metinde geçmeyen kaynak varsa hata verir.
 
 Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasör git'e eklenmez.
 
@@ -80,7 +87,7 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 
 1. **Kütüphaneye aktarma:** Mendeley Reference Manager'da `+ Add new` > `Import library` seçilir ve `kaynaklar.bib` (ya da `kaynaklar.ris`) yüklenir. Kaynakların ayrı bir koleksiyonda toplanması önerilir. Aktarımdan sonra Mendeley'in yinelenen kayıtlar uyarısına bakılmalıdır.
 2. **Kaynak eklemek ya da düzeltmek:** Mendeley'de değil `kaynaklar.json`'da yapılır. Ardından belge ve `kaynakca.py` yeniden çalıştırılır ve güncel dosya Mendeley'e tekrar aktarılır. Böylece belgedeki kaynakça ile Mendeley kütüphanesi aynı kalır.
-3. **Word'de canlı atıflar:** Metin son hâlini aldıktan sonra Word'de Mendeley Cite ile eklenir. Bunun için `atif_listesi.md`'deki sıra izlenir: her düz metin atıf silinir ve aynı kaynak Mendeley Cite'tan eklenir. En sonda Mendeley Cite ile kaynakça eklenir ve `belge.js`'in ürettiği düz kaynakça silinir.
+3. **Word'de canlı atıflar:** Metin son hâlini aldıktan sonra Word'de Mendeley Cite ile eklenir. Politeknik Dergisi metinde geçiş sırasına göre numaralı atıf ([1]) istediğinden Mendeley Cite'ta numaralı bir stil seçilmelidir. Mendeley'in ürettiği kaynakça, derginin kaynak biçimiyle karşılaştırılmalıdır (`kaynakca.js`'teki `renderPoliteknik`). Bunun için `atif_listesi.md`'deki sıra izlenir: her düz metin atıf silinir ve aynı kaynak Mendeley Cite'tan eklenir. En sonda Mendeley Cite ile kaynakça eklenir ve `belge.js`'in ürettiği düz kaynakça silinir.
 4. **Uyarı:** Mendeley atıfları eklendikten sonra belge `belge.js` ile yeniden üretilirse bu atıflar kaybolur. Bu yüzden metin ve sayılardaki değişiklikler bu adımdan önce bitirilmelidir.
 
 ## Gereksinimler
