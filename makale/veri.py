@@ -33,6 +33,10 @@ def parse_args():
     p.add_argument("--istatistik-kusucusu", default=os.path.join(PROJECT, "istatistik_kusucusu.xlsx"))
     p.add_argument("--ek-analizler", default=os.path.join(HERE, "ek_analizler.json"),
                    help="makale/ek_analizler.py çıktısı (tüm (s, t) çiftleri, Held-Karp ölçeklenebilirliği)")
+    p.add_argument("--k17", default=os.path.join(HERE, "k17_duyarlilik.json"),
+                   help="makale/k17_duyarlilik.py çıktısı (Göksu Deltası temsil noktası duyarlılığı)")
+    p.add_argument("--guncellik", default=os.path.join(HERE, "osrm_guncellik.json"),
+                   help="makale/osrm_guncellik.py çıktısı (saklanan matrislerin bugünkü OSRM verisiyle karşılaştırması)")
     p.add_argument("--cikti", default=os.path.join(HERE, "data.json"))
     return p.parse_args()
 
@@ -117,6 +121,10 @@ def main():
 
     with open(args.ek_analizler, encoding="utf-8") as f:
         ek = json.load(f)
+    with open(args.k17, encoding="utf-8") as f:
+        k17 = json.load(f)
+    with open(args.guncellik, encoding="utf-8") as f:
+        guncellik = json.load(f)
     data = {
         "summary": summary,
         "hk_legs": hk_legs,
@@ -146,6 +154,8 @@ def main():
         "pairs": ek["pairs_summary"],
         "scaling": ek["scaling"],
         "ek_tekrar": ek["tekrar"],
+        "k17": k17,
+        "osrm_guncellik": guncellik,
         "ratio": {"mean": round(float(ratio.mean()), 2), "median": round(float(np.median(ratio)), 2),
                   "min": round(float(ratio.min()), 2), "max": round(float(ratio.max()), 2)},
         "asym": {"mean": round(float(asym[iu].mean()), 2), "max": round(float(asym.max()), 2),

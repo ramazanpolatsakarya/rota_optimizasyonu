@@ -35,7 +35,17 @@ Komutlar proje kökünden çalıştırılır.
 
    Çıktı `makale/ek_analizler.json`. İçinde iki analiz var: 17 alanın tüm 272 başlangıç–bitiş çifti için kuş uçuşu ve karayolu optimumlarının karşılaştırması (Bölüm 3.3, Şekil 5) ve Held-Karp ölçeklenebilirliği (Çizelge 6).
 
-4. **Metindeki sayılar**: `python makale/veri.py` dosyası `makale/data.json`'ı üretir. Bu dosya `ek_analizler.json`'ın özetini de içerir. Ayrıca koşu özeti, yöntemlerin optimuma ulaşma sayıları ve optimumu buldukları adım, optimum güzergâh, rota karşılaştırmaları, K1 dönüş kısıtı duyarlılığı, asimetri ve dolambaç oranları bulunur. GA ve BT sonuçları birbirinden farklıysa Mann–Whitney testi de hesaplanır.
+   OSRM'e bağlanan iki analiz bir kez çalıştırılır ve sonuçları saklanır. Yeniden çalıştırılırsa sonuçlar demo sunucusunun o günkü verisine göre değişebilir:
+
+   ```
+   python makale/k17_duyarlilik.py
+   python makale/osrm_guncellik.py
+   ```
+
+   - `k17_duyarlilik.json`: Göksu Deltası'nın (K17) temsil noktası deltadaki iki kuş gözlem kulesine taşındığında optimumun nasıl değiştiği (Bölüm 2.1 ve 4).
+   - `osrm_guncellik.json`: Saklanan matrislerin OSRM'nin bugünkü verisiyle karşılaştırması (Bölüm 2.2). Yazılımın "Karayolu" satırı rotayı OSRM'den anlık sorguladığından Şekil 3'teki değer saklanan matrisle bulunan optimumdan bu fark kadar ayrılır (Bölüm 2.7).
+
+4. **Metindeki sayılar**: `python makale/veri.py` dosyası `makale/data.json`'ı üretir. Bu dosya `ek_analizler.json`'ın özetini, `k17_duyarlilik.json` ve `osrm_guncellik.json`'ı da içerir. Ayrıca koşu özeti, yöntemlerin optimuma ulaşma sayıları ve optimumu buldukları adım, optimum güzergâh, rota karşılaştırmaları, K1 dönüş kısıtı duyarlılığı, asimetri ve dolambaç oranları bulunur. GA ve BT sonuçları birbirinden farklıysa Mann–Whitney testi de hesaplanır.
 
 5. **Şekiller 1, 2, 4 ve 5**:
 
@@ -71,6 +81,8 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
 |---|---|
 | `ek_analizler.py` | Tüm (s, t) çiftleri ve Held-Karp ölçeklenebilirliği; `ek_analizler.json`'ı üretir |
 | `ek_analizler.json` | Bu iki analizin sonuçları (çift başına ayrıntı dahil) |
+| `k17_duyarlilik.py`, `.json` | Göksu Deltası (K17) temsil noktasının duyarlılığı (OSRM'e bağlanır) |
+| `osrm_guncellik.py`, `.json` | Saklanan matrislerin bugünkü OSRM verisiyle karşılaştırması (OSRM'e bağlanır) |
 | `veri.py` | `data.json`'ı üretir |
 | `data.json` | Makale metnindeki tüm sayılar |
 | `sekiller.py` | Akış şemaları, çalışma alanı ve rota haritaları, tüm çiftlerin dağılımı |
@@ -107,4 +119,6 @@ Argüman verilmezse çıktılar `makale/cikti/` klasörüne yazılır. Bu klasö
   - K1 duyarlılığında ziyaret sırası değişmiyor.
   - Alahan–Tarsus farkı dağılımın orta kesiminde.
   - 2-opt'suz GA hiçbir koşuda, çok başlangıçlı 2-opt her koşuda optimuma ulaşıyor (karayolu ve kuş uçuşu).
+  - K17 temsil noktası iki gözlem kulesine taşındığında mesafe ve süre optimumlarının ziyaret sırası değişmiyor.
+  - Bugünkü OSRM verisiyle mesafe optimumunun sırası ve süre optimumunun değeri aynı kalıyor; değişen etaplar yalnızca kısalmış.
 - Sarı vurgulu `[...]` alanlar yazarların dolduracağı yer tutuculardır. Köşeli parantezsiz sarı vurgulu metin (`<hl>`), yazarların onaylaması gereken taslaktır.
