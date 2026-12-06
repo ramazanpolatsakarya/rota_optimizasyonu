@@ -36,12 +36,16 @@ OUT = os.path.join(HERE, "cikti", "sekiller")
 
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 C1 = "#257de0"                       # kategorik 1 (rota)
-plt.rcParams.update({"font.family": "Arial", "font.size": 7.5, "text.color": INK,
-                     "axes.edgecolor": AXIS, "mathtext.fontset": "custom", "mathtext.rm": "Arial",
-                     "mathtext.it": "Arial:italic", "mathtext.bf": "Arial:bold", "axes.labelcolor": INK2,
+# Yazı tipi makale metniyle aynı (Times New Roman). Şekiller belgedeki basılı genişlikleriyle çizilir
+# (tam genişlik 16 cm, Şekil 5 9 cm); böylece buradaki punto değerleri basılı sayfadaki gerçek büyüklüktür.
+FONT = "Times New Roman"
+plt.rcParams.update({"font.family": FONT, "font.size": 9, "text.color": INK,
+                     "axes.edgecolor": AXIS, "mathtext.fontset": "custom", "mathtext.rm": FONT,
+                     "mathtext.it": f"{FONT}:italic", "mathtext.bf": f"{FONT}:bold", "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK2})
 CM = 1 / 2.54
 DPI = 300
+FULL_W = 16.0  # cm; A4, 2,5 cm kenar boşluklu metin genişliği (belge.js TEXT_W)
 
 
 def save(fig, name):
@@ -52,10 +56,15 @@ def save(fig, name):
 
 
 # ---------------------------------------------------------------- akış şemaları
-def node(ax, x, y, text, kind="proc", w=4.4, h=0.85):
+FLOW_FS, FLOW_LABEL_FS, FLOW_TITLE_FS = 8.5, 8, 9.5
+BOX_W, BOX_H = 5.4, 0.95          # işlem kutusu (veri birimi; 1 birim ≈ 0,96 cm)
+TERM_H = BOX_H / 1.3              # başla/dur kutusunun yüksekliği
+
+
+def node(ax, x, y, text, kind="proc", w=BOX_W, h=BOX_H):
     if kind == "term":
-        ax.add_patch(FancyBboxPatch((x - w / 4, y - h / 2.6), w / 2, h / 1.3,
-                                    boxstyle=f"round,pad=0,rounding_size={h / 2.6}",
+        ax.add_patch(FancyBboxPatch((x - w / 4, y - TERM_H / 2), w / 2, TERM_H,
+                                    boxstyle=f"round,pad=0,rounding_size={TERM_H / 2}",
                                     fc="white", ec=INK, lw=0.8))
     elif kind == "dec":
         ax.add_patch(Polygon([(x, y + h / 2), (x + w / 2, y), (x, y - h / 2), (x - w / 2, y)],
@@ -63,7 +72,7 @@ def node(ax, x, y, text, kind="proc", w=4.4, h=0.85):
     else:
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.08",
                                     fc="white", ec=INK, lw=0.8))
-    ax.text(x, y, text, ha="center", va="center", fontsize=7, linespacing=1.25)
+    ax.text(x, y, text, ha="center", va="center", fontsize=FLOW_FS, linespacing=1.2)
 
 
 def arrow(ax, pts, label=None, label_at=0, label_offset=(0.12, 0.12), ha="left"):
@@ -75,84 +84,91 @@ def arrow(ax, pts, label=None, label_at=0, label_offset=(0.12, 0.12), ha="left")
                                 shrinkA=0, shrinkB=0))
     if label:
         p = pts[label_at]
-        ax.text(p[0] + label_offset[0], p[1] + label_offset[1], label, fontsize=6.5, color=INK2,
+        ax.text(p[0] + label_offset[0], p[1] + label_offset[1], label, fontsize=FLOW_LABEL_FS, color=INK2,
                 ha=ha, va="bottom")
 
 
-def flow_axes(ax, height, title):
-    ax.set_xlim(0, 8); ax.set_ylim(0, height); ax.set_aspect("equal"); ax.axis("off")
-    ax.text(0.1, height - 0.2, title, fontsize=8, fontweight="bold", va="top")
+def flow_axes(ax, height, title, ymin=1.2):
+    ax.set_xlim(0, 8); ax.set_ylim(ymin, height); ax.set_aspect("equal"); ax.axis("off")
+    ax.text(0.1, height - 0.2, title, fontsize=FLOW_TITLE_FS, fontweight="bold", va="top")
 
 
 def flowcharts():
-    H = 16.6
-    fig, (a, b) = plt.subplots(1, 2, figsize=(17 * CM, 17.6 * CM))
+    H, YMIN = 17.2, 1.2   # (b)'deki "Dur" kutusunun altı YMIN'e yakın
+    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_W * CM, FULL_W * CM * (H - YMIN) / 16.4))
     fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01, wspace=0.04)
+    x, w, h, th = 4.0, BOX_W, BOX_H, TERM_H / 2
+    below = lambda yy, hh: yy - hh / 2   # kutunun alt kenarı
+    above = lambda yy, hh: yy + hh / 2   # kutunun üst kenarı
 
     # (a) Genetik algoritma (hibrit: her yeni rotaya 2-opt)
     flow_axes(a, H, "(a) Genetik algoritma")
-    x, w, h = 4.2, 4.6, 0.85
-    y = dict(start=15.4, init=14.2, sel=12.8, cross=11.4, dec1=9.95, mut=8.5, keep=7.1, dec2=5.65, best=4.2, end=3.0)
-    node(a, x, y["start"], "Başla", "term", w)
-    node(a, x, y["init"], "Başlangıç popülasyonu: P rastgele rota\n(her rotaya 2-opt, uzunluğa göre sırala)", w=w)
-    node(a, x, y["sel"], "Sıralamaya dayalı seçimle\n2λ ebeveyn seç", w=w)
-    node(a, x, y["cross"], "Sıradaki ebeveyn çiftinden çaprazlama\nile çocuk rota üret, 2-opt uygula", w=w)
-    node(a, x, y["dec1"], "λ çocuk\nüretildi mi?", "dec", 3.2, 1.15)
-    node(a, x, y["mut"], "$p_m$ olasılıkla rastgele bir rotaya\naraya ekleme mutasyonu (+2-opt)", w=w)
-    node(a, x, y["keep"], "Popülasyonda olmayan rotaları ekle;\nen kısa P rotayı koru (elitizm)", w=w)
-    node(a, x, y["dec2"], "G nesle\nulaşıldı mı?", "dec", 3.2, 1.15)
-    node(a, x, y["best"], "En kısa rotayı döndür", w=w)
-    node(a, x, y["end"], "Dur", "term", w)
-    for s, t in [("start", "init"), ("init", "sel"), ("sel", "cross")]:
-        arrow(a, [(x, y[s] - (0.33 if s == "start" else h / 2)), (x, y[t] + h / 2)])
-    arrow(a, [(x, y["cross"] - h / 2), (x, y["dec1"] + 0.575)])
-    arrow(a, [(x, y["dec1"] - 0.575), (x, y["mut"] + h / 2)], "Evet", 0, (0.1, -0.33))
-    lx = x - w / 2 - 0.35   # sol döngü: C çocuk tamamlanmadıysa çaprazlamaya dön
-    arrow(a, [(x - 1.6, y["dec1"]), (lx, y["dec1"]), (lx, y["cross"]), (x - w / 2, y["cross"])],
-          "Hayır", 0, (-0.62, 0.05))
-    arrow(a, [(x, y["mut"] - h / 2), (x, y["keep"] + h / 2)])
-    arrow(a, [(x, y["keep"] - h / 2), (x, y["dec2"] + 0.575)])
-    arrow(a, [(x, y["dec2"] - 0.575), (x, y["best"] + h / 2)], "Evet", 0, (0.1, -0.33))
-    rx = x + w / 2 + 0.55   # sağ döngü: yeni nesil
-    arrow(a, [(x + 1.6, y["dec2"]), (rx, y["dec2"]), (rx, y["sel"]), (x + w / 2, y["sel"])],
-          "Hayır", 0, (0.08, 0.05))
-    arrow(a, [(x, y["best"] - h / 2), (x, y["end"] + 0.33)])
+    y = dict(start=16.0, init=14.75, sel=13.3, cross=11.85, dec1=10.3, mut=8.75, keep=7.3, dec2=5.8, best=4.3, end=3.1)
+    DW, DH = 3.4, 1.25   # karar kutuları
+    node(a, x, y["start"], "Başla", "term")
+    node(a, x, y["init"], "Başlangıç popülasyonu: P rastgele rota\n(her rotaya 2-opt, uzunluğa göre sırala)")
+    node(a, x, y["sel"], "Sıralamaya dayalı seçimle\n2λ ebeveyn seç")
+    node(a, x, y["cross"], "Sıradaki ebeveyn çiftinden çaprazlama\nile çocuk rota üret, 2-opt uygula")
+    node(a, x, y["dec1"], "λ çocuk\nüretildi mi?", "dec", DW, DH)
+    node(a, x, y["mut"], "$p_m$ olasılıkla rastgele bir rotaya\naraya ekleme mutasyonu (+2-opt)")
+    node(a, x, y["keep"], "Popülasyonda olmayan rotaları ekle;\nen kısa P rotayı koru (elitizm)")
+    node(a, x, y["dec2"], "G nesle\nulaşıldı mı?", "dec", DW, DH)
+    node(a, x, y["best"], "En kısa rotayı döndür")
+    node(a, x, y["end"], "Dur", "term")
+    arrow(a, [(x, y["start"] - th), (x, above(y["init"], h))])
+    for s, t in [("init", "sel"), ("sel", "cross")]:
+        arrow(a, [(x, below(y[s], h)), (x, above(y[t], h))])
+    arrow(a, [(x, below(y["cross"], h)), (x, above(y["dec1"], DH))])
+    arrow(a, [(x, below(y["dec1"], DH)), (x, above(y["mut"], h))], "Evet", 0, (0.1, -0.33))
+    lx = x - w / 2 - 0.35   # sol döngü: λ çocuk tamamlanmadıysa çaprazlamaya dön
+    arrow(a, [(x - DW / 2, y["dec1"]), (lx, y["dec1"]), (lx, y["cross"]), (x - w / 2, y["cross"])],
+          "Hayır", 0, (-0.1, 0.05), ha="right")
+    arrow(a, [(x, below(y["mut"], h)), (x, above(y["keep"], h))])
+    arrow(a, [(x, below(y["keep"], h)), (x, above(y["dec2"], DH))])
+    arrow(a, [(x, below(y["dec2"], DH)), (x, above(y["best"], h))], "Evet", 0, (0.1, -0.33))
+    rx = x + w / 2 + 0.45   # sağ döngü: yeni nesil
+    arrow(a, [(x + DW / 2, y["dec2"]), (rx, y["dec2"]), (rx, y["sel"]), (x + w / 2, y["sel"])],
+          "Hayır", 0, (0.1, 0.05))
+    arrow(a, [(x, below(y["best"], h)), (x, y["end"] + th)])
 
     # (b) Benzetilmiş tavlama
     flow_axes(b, H, "(b) Benzetilmiş tavlama")
-    x = 4.0
-    y = dict(start=15.4, init=14.2, nb=12.85, d1=11.45, d2=9.95, acc=8.5, d3=7.05, cool=5.65, d4=4.3,
-             best=3.0, end=1.85)
-    node(b, x, y["start"], "Başla", "term", w)
-    node(b, x, y["init"], "Rastgele başlangıç rotası s\n$T \\leftarrow T_0$,  s* ← s", w=w)
-    node(b, x, y["nb"], "Komşu rota s′: rastgele bir parçayı\nters çevir;  ΔC = C(s′) − C(s)", w=w)
-    node(b, x, y["d1"], "ΔC < 0 ?", "dec", 3.0, 1.0)
-    node(b, x, y["d2"], "exp(−ΔC / T) > R ?\nR ~ U(0, 1)", "dec", 3.9, 1.25)
-    node(b, x, y["acc"], "s ← s′\nC(s) < C(s*) ise s* ← s", w=w)
-    node(b, x, y["d3"], "Bu sıcaklıkta\nL deneme bitti mi?", "dec", 3.6, 1.15)
-    node(b, x, y["cool"], "T ← α · T", w=w)
-    node(b, x, y["d4"], "$T \\leq T_{\\min}$ ?", "dec", 3.0, 1.0)
-    node(b, x, y["best"], "En iyi rota s*'ı döndür", w=w)
-    node(b, x, y["end"], "Dur", "term", w)
-    arrow(b, [(x, y["start"] - 0.33), (x, y["init"] + h / 2)])
-    arrow(b, [(x, y["init"] - h / 2), (x, y["nb"] + h / 2)])
-    arrow(b, [(x, y["nb"] - h / 2), (x, y["d1"] + 0.5)])
-    arrow(b, [(x, y["d1"] - 0.5), (x, y["d2"] + 0.625)], "Hayır", 0, (0.1, -0.33))
+    y = dict(start=16.0, init=14.8, nb=13.4, d1=11.95, d2=10.3, acc=8.75, d3=7.2, cool=5.7, d4=4.3,
+             best=2.95, end=1.75)
+    D1, D2, D3, D4 = (3.0, 1.0), (4.6, 1.45), (4.6, 1.4), (3.0, 1.0)
+    node(b, x, y["start"], "Başla", "term")
+    node(b, x, y["init"], "Rastgele başlangıç rotası s\n$T \\leftarrow T_0$,  s* ← s")
+    node(b, x, y["nb"], "Komşu rota s′: rastgele bir parçayı\nters çevir;  ΔC = C(s′) − C(s)")
+    node(b, x, y["d1"], "ΔC < 0 ?", "dec", *D1)
+    node(b, x, y["d2"], "exp(−ΔC / T) > R ?\nR ~ U(0, 1)", "dec", *D2)
+    node(b, x, y["acc"], "s ← s′\nC(s) < C(s*) ise s* ← s")
+    node(b, x, y["d3"], "Bu sıcaklıkta\nL deneme bitti mi?", "dec", *D3)
+    node(b, x, y["cool"], "T ← α · T")
+    node(b, x, y["d4"], "$T \\leq T_{\\min}$ ?", "dec", *D4)
+    node(b, x, y["best"], "En iyi rota s*'ı döndür")
+    node(b, x, y["end"], "Dur", "term")
+    arrow(b, [(x, y["start"] - th), (x, above(y["init"], h))])
+    arrow(b, [(x, below(y["init"], h)), (x, above(y["nb"], h))])
+    arrow(b, [(x, below(y["nb"], h)), (x, above(y["d1"], D1[1]))])
+    arrow(b, [(x, below(y["d1"], D1[1])), (x, above(y["d2"], D2[1]))], "Hayır", 0, (0.1, -0.33))
     l1 = x - w / 2 - 0.25   # ΔC<0: doğrudan kabul
-    arrow(b, [(x - 1.5, y["d1"]), (l1, y["d1"]), (l1, y["acc"]), (x - w / 2, y["acc"])], "Evet", 0, (-0.55, 0.05))
-    arrow(b, [(x, y["d2"] - 0.625), (x, y["acc"] + h / 2)], "Evet", 0, (0.1, -0.33))
-    r1 = x + w / 2 + 0.45   # kabul edilmezse doğrudan L kontrolüne
-    arrow(b, [(x + 1.95, y["d2"]), (r1, y["d2"]), (r1, y["d3"]), (x + 1.8, y["d3"])], "Hayır", 0, (0.06, 0.05))
-    arrow(b, [(x, y["acc"] - h / 2), (x, y["d3"] + 0.575)])
-    arrow(b, [(x, y["d3"] - 0.575), (x, y["cool"] + h / 2)], "Evet", 0, (0.1, -0.33))
+    arrow(b, [(x - D1[0] / 2, y["d1"]), (l1, y["d1"]), (l1, y["acc"]), (x - w / 2, y["acc"])], "Evet", 0,
+          (-0.1, 0.05), ha="right")
+    arrow(b, [(x, below(y["d2"], D2[1])), (x, above(y["acc"], h))], "Evet", 0, (0.1, -0.33))
+    r1 = x + w / 2 + 0.25   # kabul edilmezse doğrudan L kontrolüne
+    arrow(b, [(x + D2[0] / 2, y["d2"]), (r1, y["d2"]), (r1, y["d3"]), (x + D3[0] / 2, y["d3"])], "Hayır", 1,
+          (-0.08, -0.45), ha="right")
+    arrow(b, [(x, below(y["acc"], h)), (x, above(y["d3"], D3[1]))])
+    arrow(b, [(x, below(y["d3"], D3[1])), (x, above(y["cool"], h))], "Evet", 0, (0.1, -0.33))
     l2 = x - w / 2 - 0.6    # aynı sıcaklıkta yeni komşu
-    arrow(b, [(x - 1.8, y["d3"]), (l2, y["d3"]), (l2, y["nb"]), (x - w / 2, y["nb"])], "Hayır", 0, (-0.25, 0.05),
-          ha="right")
-    arrow(b, [(x, y["cool"] - h / 2), (x, y["d4"] + 0.5)])
-    r2 = x + w / 2 + 0.85   # soğumaya devam
-    arrow(b, [(x + 1.5, y["d4"]), (r2, y["d4"]), (r2, y["nb"]), (x + w / 2, y["nb"])], "Hayır", 0, (0.05, 0.05))
-    arrow(b, [(x, y["d4"] - 0.5), (x, y["best"] + h / 2)], "Evet", 0, (0.1, -0.33))
-    arrow(b, [(x, y["best"] - h / 2), (x, y["end"] + 0.33)])
+    arrow(b, [(x - D3[0] / 2, y["d3"]), (l2, y["d3"]), (l2, y["nb"]), (x - w / 2, y["nb"])], "Hayır", 0,
+          (-0.1, 0.05), ha="right")
+    arrow(b, [(x, below(y["cool"], h)), (x, above(y["d4"], D4[1]))])
+    r2 = x + w / 2 + 0.6    # soğumaya devam
+    arrow(b, [(x + D4[0] / 2, y["d4"]), (r2, y["d4"]), (r2, y["nb"]), (x + w / 2, y["nb"])], "Hayır", 0,
+          (0.1, 0.05))
+    arrow(b, [(x, below(y["d4"], D4[1])), (x, above(y["best"], h))], "Evet", 0, (0.1, -0.33))
+    arrow(b, [(x, below(y["best"], h)), (x, y["end"] + th)])
     save(fig, "Sekil_2_akis_semalari.png")
 
 
@@ -211,9 +227,9 @@ CLUSTER = (34.088, 36.428, 34.200, 36.540)   # Kızkalesi-Narlıkuyu çevresi
 MAIN = (32.62, 35.90, 35.08, 37.42)
 
 
-def label(ax, x, y, code, fs=7):
+def label(ax, x, y, code, fs=8, gap=1.0):
     dx, dy, ha = LABEL_OFFSETS[code]
-    ax.annotate(code, (x, y), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center",
+    ax.annotate(code, (x, y), xytext=(dx * gap, dy * gap), textcoords="offset points", ha=ha, va="center",
                 fontsize=fs, color=INK, zorder=7,
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.75))
 
@@ -223,7 +239,7 @@ def in_cluster(lon, lat):
 
 
 def map_figure(loc, name, route=None, order=None):
-    fig = plt.figure(figsize=(17 * CM, 13.2 * CM))
+    fig = plt.figure(figsize=(FULL_W * CM, FULL_W * CM * 13.2 / 17))
     ax = fig.add_axes([0, 0, 1, 1])
     z = 10
     draw_base(ax, *MAIN, z)
@@ -237,10 +253,10 @@ def map_figure(loc, name, route=None, order=None):
             continue
         x, y = merc(lo, la, z)
         if order:
-            marker(ax, x, y, str(rank[code]), size=9.5, fs=5.6)
+            marker(ax, x, y, str(rank[code]), size=11, fs=6.5)
         else:
-            marker(ax, x, y, size=5.5)
-        label(ax, x, y, code)
+            marker(ax, x, y, size=6)
+        label(ax, x, y, code, gap=1.2 if order else 1.0)
     # büyütme alanı çerçevesi
     cx0, cy0 = merc(CLUSTER[0], CLUSTER[3], z); cx1, cy1 = merc(CLUSTER[2], CLUSTER[1], z)
     ax.add_patch(Rectangle((cx0, cy0), cx1 - cx0, cy1 - cy0, fill=False, ec=INK, lw=0.8, zorder=4))
@@ -258,21 +274,21 @@ def map_figure(loc, name, route=None, order=None):
             continue
         x, y = merc(lo, la, zi)
         if order:
-            marker(ins, x, y, str(rank[code]), size=10, fs=5.8)
+            marker(ins, x, y, str(rank[code]), size=11, fs=6.5)
         else:
-            marker(ins, x, y, size=6)
-        label(ins, x, y, code, fs=7)
+            marker(ins, x, y, size=6.5)
+        label(ins, x, y, code, gap=1.2 if order else 1.0)
     # bağlantı çizgisi: çerçeveden büyütmeye
     fig.add_artist(matplotlib.patches.ConnectionPatch(
         xyA=(cx1, cy1), coordsA=ax.transData, xyB=(0, 1), coordsB=ins.transAxes, color=INK, lw=0.6, ls=(0, (3, 2))))
     if order:
         sx, sy = merc(*code_of[order[0]], z); ex, ey = merc(*code_of[order[-1]], z)
-        ax.annotate("Başlangıç", (sx, sy), xytext=(7, -10), textcoords="offset points", fontsize=7,
+        ax.annotate("Başlangıç", (sx, sy), xytext=(8, -12), textcoords="offset points", fontsize=8,
                     color=INK2, ha="left")
-        ax.annotate("Bitiş", (ex, ey), xytext=(7, -11), textcoords="offset points", fontsize=7,
+        ax.annotate("Bitiş", (ex, ey), xytext=(8, -13), textcoords="offset points", fontsize=8,
                     color=INK2, ha="left")
     ax.text(0.995, 0.005, "Altlık: © OpenStreetMap katkıcıları", transform=ax.transAxes,
-            ha="right", va="bottom", fontsize=5.5, color=INK2,
+            ha="right", va="bottom", fontsize=7, color=INK2,
             bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="none", alpha=0.8))
     # ölçek çubuğu (50 km), sol üstteki boş alanda
     lat_s = 37.30
@@ -281,20 +297,20 @@ def map_figure(loc, name, route=None, order=None):
     xa, ya = merc(lo_a, lat_s, z); xb, _ = merc(lo_b, lat_s, z)
     ax.plot([xa, xb], [ya, ya], color=INK, lw=1.4, solid_capstyle="butt", zorder=6)
     ax.annotate("50 km", ((xa + xb) / 2, ya), xytext=(0, 3), textcoords="offset points", ha="center",
-                va="bottom", fontsize=6.5, color=INK, zorder=6)
+                va="bottom", fontsize=8, color=INK, zorder=6)
     # kuzey oku, ölçek çubuğunun altında
     nx, ny0 = merc(32.80, 37.09, z); _, ny1 = merc(32.80, 37.17, z)
     ax.annotate("", xy=(nx, ny1), xytext=(nx, ny0), zorder=6,
                 arrowprops=dict(arrowstyle="-|>,head_width=0.25,head_length=0.5", color=INK, lw=1.0))
     ax.annotate("K", (nx, ny1), xytext=(0, 2), textcoords="offset points", ha="center", va="bottom",
-                fontsize=7, fontweight="bold", color=INK, zorder=6)
+                fontsize=8.5, fontweight="bold", color=INK, zorder=6)
     # büyütmede ölçek çubuğu (2 km), sol üst köşede
     lat_i = 36.5285
     lo_c = 34.0925; lo_d = lo_c + 2 / (111.32 * math.cos(math.radians(lat_i)))
     xc, yc = merc(lo_c, lat_i, zi); xd, _ = merc(lo_d, lat_i, zi)
     ins.plot([xc, xd], [yc, yc], color=INK, lw=1.4, solid_capstyle="butt", zorder=6)
     ins.annotate("2 km", ((xc + xd) / 2, yc), xytext=(0, 3), textcoords="offset points", ha="center",
-                 va="bottom", fontsize=6.5, color=INK, zorder=6)
+                 va="bottom", fontsize=8, color=INK, zorder=6)
     save(fig, name)
 
 
@@ -314,8 +330,8 @@ def pairs_chart(path, start="K1", stop="K2"):
     edges = np.arange(0, math.ceil(gaps.max()) + 1, 1.0)
     counts, _ = np.histogram(gaps, bins=edges)
 
-    fig, ax = plt.subplots(figsize=(8.5 * CM, 5.6 * CM))
-    fig.subplots_adjust(left=0.13, right=0.97, top=0.95, bottom=0.2)
+    fig, ax = plt.subplots(figsize=(9 * CM, 6.2 * CM))
+    fig.subplots_adjust(left=0.135, right=0.97, top=0.95, bottom=0.2)
     ax.bar(edges[:-1], counts, width=1.0, align="edge", color=C1, edgecolor="white", linewidth=0.8, zorder=3)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
@@ -329,10 +345,10 @@ def pairs_chart(path, start="K1", stop="K2"):
     top = counts.max()
     ax.set_ylim(0, top * 1.28)
     ax.axvline(med, color=INK, lw=0.8, ls=(0, (4, 2)), zorder=4)
-    ax.text(med + 0.12, top * 1.22, f"medyan %{tr(med, 1)}", fontsize=6.5, color=INK, va="top", ha="left")
+    ax.text(med + 0.12, top * 1.22, f"medyan %{tr(med, 1)}", fontsize=8.5, color=INK, va="top", ha="left")
     k = int(ours // 1)
-    ax.annotate(f"Alahan → Tarsus\n%{tr(ours, 1)}", (ours, counts[k] + 0.4), xytext=(ours - 2.9, top * 1.12),
-                textcoords="data", fontsize=6.5, color=INK, ha="left", va="top",
+    ax.annotate(f"Alahan → Tarsus\n%{tr(ours, 1)}", (ours, counts[k] + 0.4), xytext=(ours - 3.65, top * 1.12),
+                textcoords="data", fontsize=8.5, color=INK, ha="left", va="top",
                 arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=1, shrinkB=1))
     ax.plot([ours], [counts[k] + 0.4], "v", ms=3.5, color=INK, zorder=5)
     save(fig, "Sekil_5_tum_ciftler.png")
@@ -371,6 +387,7 @@ if __name__ == "__main__":
     ap.add_argument("--ek-analizler", default=os.path.join(HERE, "ek_analizler.json"),
                     help="makale/ek_analizler.py çıktısı (Şekil 5)")
     args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
     OUT = args.cikti
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(TILE_CACHE, exist_ok=True)

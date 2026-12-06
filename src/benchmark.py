@@ -2,7 +2,14 @@
 
 Karşılaştırma yöntemleri GA'nın başarısında yerel aramanın payını gösterir:
     GA (2-opt'suz)        aynı GA, yeni rotalara 2-opt uygulanmadan
+    GA (2-opt'suz, eşit bütçe)
+                          2-opt'suz GA, 2-opt'lu GA kadar aday çözüm değerlendirecek nesil sayısıyla
+    GA (2-opt'suz, eşit bütçe, p_m = 1)
+                          aynısı, her nesilde bir mutasyonla
     Çok başlangıçlı 2-opt  rastgele rotalara 2-opt'u yerel optimuma kadar uygular, en iyisini tutar
+
+Bütçe, değerlendirilen aday çözüm sayısıdır: oluşturulan her rota ve 2-opt'un denediği her hamle
+(bir turda m(m-1)/2 hamle) birer aday sayılır; BT'de her komşu denemesi bir adaydır.
 
 Kullanım (proje kökünden):
     python src/benchmark.py
@@ -72,6 +79,8 @@ def parse_args():
     ms.add_argument("--ms-baslangic", type=int, default=50, help="Rastgele başlangıç rotası sayısı")
 
     p.add_argument("--hk-atla", action="store_true", help="Held-Karp'ı çalıştırma")
+    p.add_argument("--esit-butce-atla", action="store_true",
+                   help="Eşit bütçeli 2-opt'suz GA koşularını atla (her koşu birkaç saniye sürer)")
     return p.parse_args()
 
 
@@ -84,25 +93,38 @@ def load_data(path):
     return data
 
 
-def run_ga(data, start, stop, args, seed, local_search=True):
+def moves_per_pass(n, start, stop):
+    """Bir 2-opt turunda denenen hamle sayısı: m(m-1)/2, m = ara nokta sayısı."""
+    m = len({*range(n)} - {start, stop})
+    return m * (m - 1) // 2
+
+
+def evaluations(n, start, stop):
+    """Sayaçlar sıfırlandığından beri değerlendirilen aday çözüm: oluşturulan rotalar + 2-opt hamleleri."""
+    return RouteGA.created + RouteGA.passes_2opt * moves_per_pass(n, start, stop)
+
+
+def run_ga(data, start, stop, args, seed, local_search=True, generations=None, mutation=None):
     random.seed(seed)
+    RouteGA.created = RouteGA.passes_2opt = 0
     t0 = time.perf_counter()
     pop = PopulationGA(
         pop_size=args.ga_populasyon,
         route_size=len(data.dataset),
         number_of_children=args.ga_cocuk,
         distance_matrix=data.distance_matrix,
-        mutation_percent=args.ga_mutasyon,
+        mutation_percent=args.ga_mutasyon if mutation is None else mutation,
         start=start,
         stop=stop,
         local_search=local_search,
     )
     found_at = 0
-    while pop.current_generation < args.ga_nesil:
+    while pop.current_generation < (generations or args.ga_nesil):
         if pop.iterate_generation():
             found_at = pop.current_generation
     elapsed = time.perf_counter() - t0
-    return list(pop.best_route.sequence), pop.best_distance, elapsed, found_at
+    return (list(pop.best_route.sequence), pop.best_distance, elapsed, found_at,
+            evaluations(len(data.dataset), start, stop))
 
 
 def run_multistart(data, start, stop, args, seed):
@@ -112,6 +134,7 @@ def run_multistart(data, start, stop, args, seed):
     başlangıç başına ortalama 2-opt turu.
     """
     random.seed(seed)
+    RouteGA.created = RouteGA.passes_2opt = 0
     symmetric = bool(np.allclose(data.distance_matrix, np.transpose(data.distance_matrix)))
     t0 = time.perf_counter()
     best_seq, best_dist, found_at, passes = None, float("inf"), 0, 0
@@ -126,7 +149,8 @@ def run_multistart(data, start, stop, args, seed):
                 break
         if route.total_distance < best_dist - 1e-9:
             best_seq, best_dist, found_at = list(route.sequence), route.total_distance, k
-    return best_seq, best_dist, time.perf_counter() - t0, found_at, passes / args.ms_baslangic
+    return (best_seq, best_dist, time.perf_counter() - t0, found_at, passes / args.ms_baslangic,
+            evaluations(len(data.dataset), start, stop))
 
 
 def run_sa(data, start, stop, args, seed):
@@ -144,7 +168,8 @@ def run_sa(data, start, stop, args, seed):
     )
     sa.simulated_annealing()
     elapsed = time.perf_counter() - t0
-    return list(sa.best_route.sequence), sa.best_distance, elapsed, sa.best_found_at, sa.current_generation
+    evals = 1 + sa.current_generation * args.bt_ic_dongu  # başlangıç rotası + her komşu denemesi
+    return list(sa.best_route.sequence), sa.best_distance, elapsed, sa.best_found_at, sa.current_generation, evals
 
 
 def full_path(sequence, start, stop):
@@ -205,6 +230,7 @@ def summarize(method, runs, reference):
         "En kötü sapma (%)": round(max(gaps), 2),
         "Ort. son iyileşme adımı": round(statistics.mean(r["found_at"] for r in runs), 1),
         "Ort. çalışma süresi (sn)": round(statistics.mean(r["time"] for r in runs), 3),
+        "Ort. değerlendirme": round(statistics.mean(r["evals"] for r in runs)),
     }
 
 
@@ -244,30 +270,46 @@ def main():
         hk.solve()
         print(f"Held-Karp optimum: {hk.best_distance:.2f} km ({hk.elapsed_seconds:.2f} sn)")
 
+    # Eşit bütçe: 2-opt'lu GA'da her yeni rota (P başlangıç + nesil başına λ çocuk + ortalama p_m mutasyon)
+    # bir kez oluşturulur ve bir tur 2-opt'tan geçer. 2-opt'suz GA'nın nesil sayısı, bu kadar aday
+    # çözümü değerlendirecek biçimde seçilir.
+    P, lam, G, pm = args.ga_populasyon, args.ga_cocuk, args.ga_nesil, args.ga_mutasyon
+    budget = (P + G * (lam + pm)) * (1 + moves_per_pass(n, start, stop))
+    eq_variants = [] if args.esit_butce_atla else [
+        ("GA (2-opt'suz, eşit bütçe)", pm, round((budget - P) / (lam + pm))),
+        ("GA (2-opt'suz, eşit bütçe, p_m = 1)", 1.0, round((budget - P) / (lam + 1.0))),
+    ]
+    eq_runs = {name: [] for name, _, _ in eq_variants}
+
     # GA ve BT: bağımsız koşular
     ga_runs, sa_runs, ga0_runs, ms_runs = [], [], [], []
     sa_levels = 0
     ms_passes = []
     for k in range(args.kosu):
         seed = args.tohum + k
-        seq, dist, sec, found = run_ga(data, start, stop, args, seed)
-        ga_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found})
-        seq, dist, sec, found, sa_levels = run_sa(data, start, stop, args, seed)
-        sa_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found})
-        seq, dist, sec, found = run_ga(data, start, stop, args, seed, local_search=False)
-        ga0_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found})
-        seq, dist, sec, found, passes = run_multistart(data, start, stop, args, seed)
-        ms_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found})
+        seq, dist, sec, found, ev = run_ga(data, start, stop, args, seed)
+        ga_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found, "evals": ev})
+        seq, dist, sec, found, sa_levels, ev = run_sa(data, start, stop, args, seed)
+        sa_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found, "evals": ev})
+        seq, dist, sec, found, ev = run_ga(data, start, stop, args, seed, local_search=False)
+        ga0_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found, "evals": ev})
+        seq, dist, sec, found, passes, ev = run_multistart(data, start, stop, args, seed)
+        ms_runs.append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found, "evals": ev})
         ms_passes.append(passes)
+        for name, mut, gens in eq_variants:
+            seq, dist, sec, found, ev = run_ga(data, start, stop, args, seed, local_search=False,
+                                               generations=gens, mutation=mut)
+            eq_runs[name].append({"seed": seed, "seq": seq, "dist": dist, "time": sec, "found_at": found, "evals": ev})
+        eq_text = "".join(f"   {name.split(', ', 1)[1][:-1]} {runs[-1]['dist']:8.2f}" for name, runs in eq_runs.items())
         print(f"Koşu {k + 1:>3}/{args.kosu}  GA {ga_runs[-1]['dist']:8.2f} km ({ga_runs[-1]['time']:.2f} sn)"
               f"   BT {sa_runs[-1]['dist']:8.2f} km ({sa_runs[-1]['time']:.2f} sn)"
-              f"   GA-2opt'suz {ga0_runs[-1]['dist']:8.2f}   ÇB-2opt {ms_runs[-1]['dist']:8.2f}")
+              f"   GA-2opt'suz {ga0_runs[-1]['dist']:8.2f}   ÇB-2opt {ms_runs[-1]['dist']:8.2f}{eq_text}")
 
     # Sapma referansı: Held-Karp optimumu, yoksa bulunan en iyi rota
     if hk is not None:
         reference, reference_label = hk.best_distance, "Held-Karp optimumu"
     else:
-        reference = min(r["dist"] for r in ga_runs + sa_runs + ga0_runs + ms_runs)
+        reference = min(r["dist"] for r in ga_runs + sa_runs + ga0_runs + ms_runs + sum(eq_runs.values(), []))
         reference_label = "bulunan en iyi rota (optimum kanıtlanmadı)"
 
     summary = [
@@ -275,6 +317,7 @@ def main():
         summarize("Benzetilmiş Tavlama", sa_runs, reference),
         summarize("GA (2-opt'suz)", ga0_runs, reference),
         summarize("Çok başlangıçlı 2-opt", ms_runs, reference),
+        *[summarize(name, runs, reference) for name, runs in eq_runs.items()],
     ]
     if hk is not None:
         summary.append({
@@ -290,6 +333,7 @@ def main():
             "En kötü sapma (%)": 0.0,
             "Ort. son iyileşme adımı": "-",
             "Ort. çalışma süresi (sn)": round(hk.elapsed_seconds, 3),
+            "Ort. değerlendirme": "-",
         })
     summary_df = pd.DataFrame(summary)
 
@@ -297,7 +341,8 @@ def main():
     for method, step_name, runs in (("Genetik Algoritma", "nesil", ga_runs),
                                     ("Benzetilmiş Tavlama", "sıcaklık adımı", sa_runs),
                                     ("GA (2-opt'suz)", "nesil", ga0_runs),
-                                    ("Çok başlangıçlı 2-opt", "başlangıç", ms_runs)):
+                                    ("Çok başlangıçlı 2-opt", "başlangıç", ms_runs),
+                                    *[(name, "nesil", runs) for name, runs in eq_runs.items()]):
         for k, r in enumerate(runs, start=1):
             run_rows.append({
                 "Yöntem": method,
@@ -310,6 +355,7 @@ def main():
                 "Sürüş süresi (dk)": (round(route_duration(r["seq"], start, stop, data), 1)
                                       if data.duration_matrix is not None else None),
                 "Son iyileşme adımı": r["found_at"],
+                "Değerlendirme": r["evals"],
                 "Adım türü": step_name,
                 "Rota": route_text(r["seq"], start, stop, names),
             })
@@ -348,6 +394,9 @@ def main():
         ("GA (2-opt'suz)", "GA ile aynı parametreler; yeni rotalara 2-opt uygulanmaz"),
         ("Çok başlangıçlı 2-opt başlangıç sayısı", args.ms_baslangic),
         ("Çok başlangıçlı 2-opt: başlangıç başına ort. 2-opt turu", round(statistics.mean(ms_passes), 2)),
+        ("2-opt turu başına denenen hamle", moves_per_pass(n, start, stop)),
+        ("Eşit bütçe: 2-opt'lu GA'nın beklenen değerlendirme sayısı", round(budget)),
+        *[(f"{name}: nesil sayısı", gens) for name, _, gens in eq_variants],
         ("Python", platform.python_version()),
         ("İşlemci", platform.processor() or platform.machine()),
     ]

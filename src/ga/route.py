@@ -6,6 +6,10 @@ class RouteGA():
     total_distance = -1
     distance_matrix = None
     local_search = True
+    # Değerlendirme sayaçları (benchmark'ta yöntemlerin bütçesini karşılaştırmak için):
+    # oluşturulan rota sayısı ve uygulanan 2-opt turu sayısı. Her tur m(m-1)/2 hamle dener.
+    created = 0
+    passes_2opt = 0
 
     def __init__(self, distance_matrix, route_size=None, start = 0,stop = 1, sequence=None, symmetric=True,
                  local_search=True):
@@ -16,6 +20,7 @@ class RouteGA():
         self.symmetric = symmetric
         # False: yeni rotalara 2-opt uygulanmaz (yerel aramanın katkısını ölçmek için)
         self.local_search = local_search
+        RouteGA.created += 1
 
         if route_size:
             self.create_random_sequence(route_size)
@@ -54,6 +59,7 @@ class RouteGA():
         (en az iki ara nokta) ters çevrilir. Başlangıç ve bitiş sabit kaldığından ilk ve son
         ara nokta dahil m(m-1)/2 hamle değerlendirilir (m = ara nokta sayısı).
         """
+        RouteGA.passes_2opt += 1
         if not self.symmetric:
             self.apply_2opt_asymmetric()
             return

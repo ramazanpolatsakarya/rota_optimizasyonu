@@ -58,6 +58,18 @@ DO  - 10.1145/321105.321111
 ER  - 
 
 TY  - JOUR
+AU  - Boeing, G.
+TI  - OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks
+T2  - Computers, Environment and Urban Systems
+JO  - Computers, Environment and Urban Systems
+PY  - 2017
+VL  - 65
+SP  - 126
+EP  - 139
+DO  - 10.1016/j.compenvurbsys.2017.05.004
+ER  - 
+
+TY  - JOUR
 AU  - Boscoe, F. P.
 AU  - Henry, K. A.
 AU  - Zdeb, M. S.
@@ -83,19 +95,6 @@ IS  - 6
 SP  - 791
 EP  - 812
 DO  - 10.1287/opre.6.6.791
-ER  - 
-
-TY  - JOUR
-AU  - Çavuş, V.
-AU  - Tuncer, A.
-TI  - İnsansız hava araçları için yapay arı kolonisi algoritması kullanarak rota planlama
-T2  - Karaelmas Fen ve Mühendislik Dergisi
-JO  - Karaelmas Fen ve Mühendislik Dergisi
-PY  - 2017
-VL  - 7
-IS  - 1
-SP  - 259
-EP  - 265
 ER  - 
 
 TY  - RPRT
@@ -170,6 +169,21 @@ CY  - Anamur, Mersin
 ER  - 
 
 TY  - JOUR
+AU  - Gunawan, A.
+AU  - Lau, H. C.
+AU  - Vansteenwegen, P.
+TI  - Orienteering problem: A survey of recent variants, solution approaches and applications
+T2  - European Journal of Operational Research
+JO  - European Journal of Operational Research
+PY  - 2016
+VL  - 255
+IS  - 2
+SP  - 315
+EP  - 332
+DO  - 10.1016/j.ejor.2016.04.059
+ER  - 
+
+TY  - JOUR
 AU  - Haklay, M.
 AU  - Weber, P.
 TI  - OpenStreetMap: User-generated street maps
@@ -241,6 +255,19 @@ TI  - Adaptation in natural and artificial systems
 PY  - 1975
 PB  - University of Michigan Press
 CY  - Ann Arbor
+ER  - 
+
+TY  - JOUR
+AU  - Hooker, J. N.
+TI  - Testing heuristics: We have it all wrong
+T2  - Journal of Heuristics
+JO  - Journal of Heuristics
+PY  - 1995
+VL  - 1
+IS  - 1
+SP  - 33
+EP  - 42
+DO  - 10.1007/BF02430364
 ER  - 
 
 TY  - THES
@@ -327,19 +354,6 @@ DO  - 10.1145/2093973.2094062
 ER  - 
 
 TY  - JOUR
-AU  - Metin, S.
-TI  - Benzetimli tavlama algoritması ile eksik veri tamamlama
-T2  - Fırat Üniversitesi Mühendislik Bilimleri Dergisi
-JO  - Fırat Üniversitesi Mühendislik Bilimleri Dergisi
-PY  - 2021
-VL  - 33
-IS  - 1
-SP  - 295
-EP  - 301
-DO  - 10.35234/fumbd.818935
-ER  - 
-
-TY  - JOUR
 AU  - Metropolis, N.
 AU  - Rosenbluth, A. W.
 AU  - Rosenbluth, M. N.
@@ -422,6 +436,33 @@ EP  - 21
 DO  - 10.1016/j.jhtm.2018.03.005
 ER  - 
 
+TY  - JOUR
+AU  - Rosenkrantz, D. J.
+AU  - Stearns, R. E.
+AU  - Lewis, P. M.
+TI  - An analysis of several heuristics for the traveling salesman problem
+T2  - SIAM Journal on Computing
+JO  - SIAM Journal on Computing
+PY  - 1977
+VL  - 6
+IS  - 3
+SP  - 563
+EP  - 581
+DO  - 10.1137/0206041
+ER  - 
+
+TY  - JOUR
+AU  - Ruiz-Meza, J.
+AU  - Montoya-Torres, J. R.
+TI  - A systematic literature review for the tourist trip design problem: Extensions, solution techniques and future research lines
+T2  - Operations Research Perspectives
+JO  - Operations Research Perspectives
+PY  - 2022
+VL  - 9
+SP  - 100228
+DO  - 10.1016/j.orp.2022.100228
+ER  - 
+
 TY  - CPAPER
 AU  - Sengoku, H.
 AU  - Yoshihara, I.
@@ -447,19 +488,6 @@ IS  - 10
 SP  - 964
 EP  - 985
 DO  - 10.1080/08839510802379626
-ER  - 
-
-TY  - JOUR
-AU  - Söke, A.
-AU  - Bingül, Z.
-TI  - İki boyutlu giyotinsiz kesme problemlerinin benzetilmiş tavlama algoritması ile çözümlerinin incelenmesi
-T2  - Politeknik Dergisi
-JO  - Politeknik Dergisi
-PY  - 2005
-VL  - 8
-IS  - 1
-SP  - 25
-EP  - 35
 ER  - 
 
 TY  - JOUR
@@ -524,14 +552,6 @@ IS  - 10
 SP  - 78
 EP  - 85
 DO  - 10.1145/2629489
-ER  - 
-
-TY  - THES
-AU  - Yılmaz, H.
-TI  - Rota analizi için üç boyutlu genetik algoritma yönteminin gerçek zamanlı problemlere uygulanması
-PY  - 2017
-PB  - Fırat Üniversitesi
-M3  - Yüksek lisans tezi
 ER  - 
 
 TY  - JOUR

@@ -74,7 +74,7 @@ function renderPoliteknik(r) {
   switch (r.type) {
     case "article": {
       const vol = r.volume ? `${r.volume}${r.issue ? `(${r.issue})` : ""}` : (r.issue || "");
-      parts.push(`<i>${r.container}</i>`, [vol, r.pages].filter(Boolean).join(": "));
+      parts.push(r.container, [vol, r.pages].filter(Boolean).join(": "));
       break;
     }
     case "book":
