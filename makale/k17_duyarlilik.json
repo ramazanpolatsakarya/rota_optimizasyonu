@@ -1,0 +1,197 @@
+{
+ "tarih": "2026-12-06 15:32",
+ "sunucu": "https://router.project-osrm.org",
+ "varyantlar": {
+  "mevcut": {
+   "ad": "Mevcut temsil noktası",
+   "osm": null,
+   "lat": 36.2904461139887,
+   "lon": 33.9813408928465,
+   "uzaklik_mevcut_km": 0.0,
+   "baglanma_m": 24.8,
+   "yol_adi": "",
+   "mesafe_opt": {
+    "km": 680.39,
+    "min": 709.3,
+    "sira": [
+     "K1",
+     "K11",
+     "K13",
+     "K3",
+     "K4",
+     "K17",
+     "K14",
+     "K7",
+     "K12",
+     "K9",
+     "K8",
+     "K10",
+     "K6",
+     "K15",
+     "K5",
+     "K16",
+     "K2"
+    ],
+    "sira_ayni": true
+   },
+   "sure_opt": {
+    "km": 680.58,
+    "min": 699.5,
+    "sira": [
+     "K1",
+     "K13",
+     "K3",
+     "K11",
+     "K4",
+     "K17",
+     "K12",
+     "K9",
+     "K7",
+     "K14",
+     "K8",
+     "K10",
+     "K6",
+     "K15",
+     "K5",
+     "K16",
+     "K2"
+    ],
+    "sira_ayni": true
+   },
+   "k17_etap_hizi_kmsa": 21.5,
+   "k17_satir_sutun_fark": {
+    "km_max": 0.001,
+    "min_max": 0.01
+   }
+  },
+  "dogu_kule": {
+   "ad": "Paradeniz kıyısındaki kuş gözlem kulesi",
+   "osm": "way/1324937316",
+   "lat": 36.287134,
+   "lon": 33.98325,
+   "uzaklik_mevcut_km": 0.41,
+   "baglanma_m": 4.9,
+   "yol_adi": "",
+   "mesafe_opt": {
+    "km": 680.81,
+    "min": 712.2,
+    "sira": [
+     "K1",
+     "K11",
+     "K13",
+     "K3",
+     "K4",
+     "K17",
+     "K14",
+     "K7",
+     "K12",
+     "K9",
+     "K8",
+     "K10",
+     "K6",
+     "K15",
+     "K5",
+     "K16",
+     "K2"
+    ],
+    "sira_ayni": true
+   },
+   "sure_opt": {
+    "km": 681.0,
+    "min": 702.5,
+    "sira": [
+     "K1",
+     "K13",
+     "K3",
+     "K11",
+     "K4",
+     "K17",
+     "K12",
+     "K9",
+     "K7",
+     "K14",
+     "K8",
+     "K10",
+     "K6",
+     "K15",
+     "K5",
+     "K16",
+     "K2"
+    ],
+    "sira_ayni": true
+   },
+   "k17_etap_hizi_kmsa": 21.2,
+   "k17_satir_sutun_fark": {
+    "km_max": 0.209,
+    "min_max": 1.5
+   }
+  },
+  "bati_kule": {
+   "ad": "Batıdaki kuş gözlem kulesi (Observation Tower)",
+   "osm": "way/284264958",
+   "lat": 36.295526,
+   "lon": 33.934223,
+   "uzaklik_mevcut_km": 4.26,
+   "baglanma_m": 345.8,
+   "yol_adi": "",
+   "mesafe_opt": {
+    "km": 696.64,
+    "min": 772.3,
+    "sira": [
+     "K1",
+     "K11",
+     "K13",
+     "K3",
+     "K4",
+     "K17",
+     "K14",
+     "K7",
+     "K12",
+     "K9",
+     "K8",
+     "K10",
+     "K6",
+     "K15",
+     "K5",
+     "K16",
+     "K2"
+    ],
+    "sira_ayni": true
+   },
+   "sure_opt": {
+    "km": 696.84,
+    "min": 762.5,
+    "sira": [
+     "K1",
+     "K13",
+     "K3",
+     "K11",
+     "K4",
+     "K17",
+     "K12",
+     "K9",
+     "K7",
+     "K14",
+     "K8",
+     "K10",
+     "K6",
+     "K15",
+     "K5",
+     "K16",
+     "K2"
+    ],
+    "sira_ayni": true
+   },
+   "k17_etap_hizi_kmsa": 19.4,
+   "k17_satir_sutun_fark": {
+    "km_max": 8.127,
+    "min_max": 31.51
+   }
+  }
+ },
+ "temel": {
+  "mesafe_km": 680.39,
+  "mesafe_min": 709.3,
+  "sure_min": 699.5
+ }
+}

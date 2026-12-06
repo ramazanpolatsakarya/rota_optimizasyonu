@@ -40,10 +40,11 @@ def main():
     from PyQt6.QtGui import QFont
     from PyQt6.QtWidgets import QApplication
     app = QApplication(sys.argv)
-    app.setFont(QFont("Segoe UI", 9))
+    app.setFont(QFont("Segoe UI", 10))
     ns["show_alert"] = lambda t: print("Uyarı:", t)
     w = ns["MainWindow"]()
-    w.resize(1720, 740)
+    # Pencere dar tutulur: basılı şekilde arayüz yazıları okunabilir büyüklükte kalsın
+    w.resize(1280, 720)
     w.show()
     w.fileName = xlsx
     w.tsp = ns["BaseTSP"](data_path=xlsx)
