@@ -258,8 +258,11 @@ for (const [k, t] of [["Öz", ABS_TR], ["Abstract", ABS_EN]]) {
 add(new Paragraph({ alignment: AlignmentType.CENTER, pageBreakBefore: true, spacing: { after: 60 },
   children: [new TextRun({ text: TITLE_TR, bold: true, size: 28 })] }));
 add(P("Araştırma Makalesi / Research Article", { align: AlignmentType.CENTER, after: 120, run: { size: SZ } }));
-add(P("<ph>Ad SOYAD</ph>*", { align: AlignmentType.CENTER, after: 40 }));
-add(P("<ph>Kurum, Fakülte, Bölüm, Şehir, Türkiye</ph> (osman.villi@toros.edu.tr; ORCID: 0000-0002-8174-409X)", { align: AlignmentType.CENTER, after: 0, run: { size: SZ } }));
+add(P("Ramazan POLAT<sup>1*</sup>, <ph>Ad SOYAD</ph><sup>2</sup>", { align: AlignmentType.CENTER, after: 40 }));
+add(P("<sup>1</sup>Sakarya Üniversitesi, <ph>Fakülte, Bölüm</ph>, Sakarya, Türkiye (ramazanpolat@sakarya.edu.tr)", { align: AlignmentType.CENTER, after: 0, run: { size: SZ } }));
+add(P("ORCID: 0000-0002-9788-5241", { align: AlignmentType.CENTER, after: 0, run: { size: SZ } }));
+add(P("<sup>2</sup><ph>Kurum, Fakülte, Bölüm, Şehir, Türkiye</ph> (osman.villi@toros.edu.tr)", { align: AlignmentType.CENTER, after: 0, run: { size: SZ } }));
+add(P("ORCID: 0000-0002-8174-409X", { align: AlignmentType.CENTER, after: 0, run: { size: SZ } }));
 add(P("* Sorumlu yazar", { align: AlignmentType.CENTER, after: 240, run: { size: SZ } }));
 add(P("<b>ÖZ</b>", { align: AlignmentType.CENTER, after: 60 }));
 add(P(ABS_TR, { run: { size: SZ } }));
@@ -406,6 +409,7 @@ add(P("<ph>Varsa destekleyen kurum, proje numarası ve teşekkürler</ph>"));
 add(H1("ETİK STANDARTLARIN BEYANI (DECLARATION OF ETHICAL STANDARDS)"));
 add(P("Bu makalenin yazar(lar)ı çalışmalarında kullandıkları materyal ve yöntemlerin etik kurul izni ve/veya yasal-özel bir izin gerektirmediğini beyan ederler."));
 add(H1("YAZARLARIN KATKILARI (AUTHORS' CONTRIBUTIONS)"));
+add(P("Ramazan POLAT: <ph>Katkısı (ör. kavramsallaştırma, yazılım, veri toplama, analiz, yazım)</ph>"));
 add(P("<ph>Ad SOYAD</ph>: <ph>Katkısı (ör. kavramsallaştırma, yazılım, veri toplama, analiz, yazım)</ph>"));
 add(H1("ÇIKAR ÇATIŞMASI (CONFLICT OF INTEREST)"));
 add(P("Bu çalışmada herhangi bir çıkar çatışması yoktur."));
