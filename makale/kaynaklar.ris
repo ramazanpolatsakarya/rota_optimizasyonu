@@ -399,6 +399,8 @@ AU  - Uğur, A.
 TI  - Melez bir eniyileme yöntemi ile rota planlama
 T2  - Akademik Bilişim 2008 bildiriler kitabı
 PY  - 2008
+SP  - 173
+EP  - 183
 PB  - Çanakkale Onsekiz Mart Üniversitesi
 CY  - Çanakkale
 UR  - https://ab.org.tr/ab08/kitap/Bildiriler/Ozkan_Cevre_Ugur_AB08.pdf
@@ -469,8 +471,10 @@ AU  - Yoshihara, I.
 TI  - A fast TSP solver using GA on JAVA
 T2  - Proceedings of the Third International Symposium on Artificial Life and Robotics (AROB III'98)
 PY  - 1998
+SP  - 283
+EP  - 288
+CY  - Beppu
 UR  - https://www.gcd.org/sengoku/docs/arob98.pdf
-N1  - sayfa aralığı doğrulanmalı
 ER  - 
 
 TY  - JOUR
